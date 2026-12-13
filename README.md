@@ -9,12 +9,15 @@ utama HP dan dipakai seperti aplikasi biasa, termasuk saat offline.
 
 - **Home** — nilai portofolio, keuntungan bersih, tombol Setor, Tarik & Tukar,
   grafik batang return tiap periode, ringkasan, dan transaksi terakhir.
-- **Aset** — daftar aset (nama, jumlah, harga sekarang, nilai, alokasi %)
-  dengan menu Tambah/Edit/Hapus dan pilihan cepat Kas Rupiah. Total aset
-  menjadi nilai portofolio saat ini di Home dan Statistik.
+- **Aset** — cukup isi nama aset dan saldo rupiahnya sekarang (tanpa jumlah
+  unit/harga per unit), dengan menu Tambah/Edit/Hapus dan pilihan cepat
+  Kas Rupiah. Total saldo aset otomatis menjadi saldo portofolio di Home
+  dan Statistik. Ada chart donat alokasi berwarna (SVG murni, jalan
+  offline): tiap aset satu warna, legenda berisi nama + saldo + %, dan
+  mengetuk segmen/legenda menampilkan nama, saldo, dan porsi aset itu.
 - **Transaksi** — riwayat setor/tarik/tukar dengan filter
   Semua / Setor / Tarik / Tukar, dan hapus transaksi (menghapus transaksi
-  yang terhubung aset membalikkan jumlah asetnya).
+  yang terhubung aset membalikkan saldo asetnya sebesar nominal).
 - **Statistik** — XIRR % per tahun, TWR % per tahun dan kumulatif,
   tabel rincian tiap sub-periode, dengan penjelasan bahasa sederhana.
 - **Pengaturan** — mode terang/gelap, export ke Excel, tombol pasang ke
@@ -25,24 +28,28 @@ utama HP dan dipakai seperti aplikasi biasa, termasuk saat offline.
 1. Pertama kali dibuka, aplikasi berisi **data contoh** supaya kamu bisa
    melihat hasilnya. Hapus lewat **Pengaturan → Kosongkan data** sebelum
    memasukkan data aslimu.
-2. Tambahkan semua asetmu di halaman **Aset** apa adanya hari ini
-   (termasuk Kas Rupiah), tidak peduli dulu belinya berapa — aset tidak
-   perlu dijual dan riwayat lama tidak diperlukan. Harga rata-rata beli
-   boleh diisi bila tahu, untuk melihat untung/rugi per aset; bila tidak
-   tahu, kosongkan saja.
+2. Tambahkan semua asetmu di halaman **Aset**: cukup isi nama aset dan
+   saldo rupiahnya sekarang — misalnya BITCOIN saldonya berapa rupiah
+   hari ini, dan Kas Rupiah untuk saldo rupiahmu. Tidak perlu jumlah
+   unit atau harga per unit. Totalnya otomatis masuk ke saldo
+   portofolio di Home. Aset tidak perlu dijual dan riwayat lama tidak
+   diperlukan. Input menerima format Indonesia seperti `1.290.000`.
 3. Tekan tombol **Jadikan total ini saldo awal hari ini** di halaman
    Aset. Total asetmu menjadi titik mulai pencatatan (bukan setoran
    sungguhan), keuntungan mulai dari Rp0, dan pertumbuhan berikutnya
    terhitung dari sana. Bila kamu sudah pernah mencatat saldo
    awal/transaksi, tombol ini tidak muncul dan tidak perlu dicatat lagi.
-4. Setelah itu baru catat **Setor** = uang masuk dari bank: pilih aset tujuannya, isi nominal dan
-   harga beli, jumlah aset itu bertambah otomatis. **Tarik** = uang keluar
-   ke bank: pilih aset sumbernya, jumlahnya berkurang otomatis. Nilai
-   portofolio sebelum transaksi terisi otomatis dari total aset.
-5. **Tukar** = pindah antar-aset di dalam portofolio (misalnya Kas → BTC).
-   Ini bukan setor/tarik dan tidak memengaruhi XIRR/TWR.
-6. Perbarui harga aset di halaman **Aset** setiap kali nilainya berubah;
-   total portofolio, XIRR, dan TWR ikut terhitung ulang. Bila halaman Aset
+4. Setelah itu baru catat **Setor** = uang masuk dari bank: pilih aset
+   tujuannya, saldo aset itu bertambah sebesar nominal. **Tarik** = uang
+   keluar ke bank: pilih aset sumbernya, saldonya berkurang sebesar
+   nominal (tidak boleh melebihi saldo aset itu). Nilai portofolio
+   sebelum transaksi terisi otomatis dari total saldo aset.
+5. **Tukar** = pindah saldo antar-aset di dalam portofolio (misalnya
+   Kas Rupiah → BITCOIN). Ini bukan setor/tarik dan tidak memengaruhi
+   XIRR/TWR.
+6. Kalau harga naik/turun sehingga saldo aset berubah, Edit saldo
+   asetnya di halaman **Aset**; total portofolio di Home, donat
+   alokasi, XIRR, dan TWR ikut terhitung ulang. Bila halaman Aset
    masih kosong, nilai portofolio tetap bisa diisi manual di **Statistik**.
 
 **XIRR** adalah keuntungan uangmu per tahun, memperhitungkan kapan dan

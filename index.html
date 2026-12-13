@@ -116,6 +116,28 @@
   .asset-val span{display:block;color:var(--muted);font-size:12px;margin-top:3px}
   .alloc{height:9px;border-radius:999px;background:var(--card-2);overflow:hidden;margin-top:10px}
   .alloc i{display:block;height:100%;border-radius:999px}
+  .donut-wrap{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .donut-figure{position:relative;width:190px;height:190px;flex:none;margin:0 auto}
+  .donut-figure svg{width:100%;height:100%;display:block}
+  .donut-seg{cursor:pointer;transition:stroke-width .2s ease,opacity .2s ease}
+  .donut-seg:focus{outline:none}
+  .donut-seg.selected{filter:brightness(1.15) drop-shadow(0 0 5px rgba(0,0,0,.45))}
+  .donut-center{position:absolute;inset:0;display:grid;place-items:center;text-align:center;pointer-events:none;padding:44px}
+  .donut-center b{display:block;font-size:17px;line-height:1.25;word-break:break-word}
+  .donut-center span{display:block;color:var(--muted);font-size:12px;margin-top:3px;line-height:1.4;word-break:break-word}
+  .donut-legend{flex:1;min-width:190px;display:flex;flex-direction:column;gap:6px}
+  .donut-legend button{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+    border:1px solid transparent;background:transparent;color:var(--text);font:inherit;
+    border-radius:14px;padding:9px 11px;cursor:pointer}
+  .donut-legend button.selected{background:var(--card-2);border-color:var(--line)}
+  .donut-dot{width:14px;height:14px;border-radius:50%;flex:none}
+  .donut-legend .lg-main{flex:1;min-width:0}
+  .donut-legend .lg-main b{display:block;font-size:14px;word-break:break-word}
+  .donut-legend .lg-main span{display:block;color:var(--muted);font-size:12px;margin-top:1px}
+  .donut-legend .lg-pct{font-weight:800;font-size:14px;white-space:nowrap}
+  .donut-info{background:var(--card-2);border-radius:14px;padding:12px 14px;
+    font-size:14px;line-height:1.55;margin-top:14px}
+  .donut-info b{font-size:15px}
   .asset-tools{display:flex;gap:8px;margin-top:10px}
   .baseline-box{background:var(--card-2);border:1px dashed var(--accent);border-radius:18px;
     padding:16px;margin:14px 0 4px}
@@ -124,8 +146,6 @@
   .mini-btn{border:1px solid var(--line);background:var(--card-2);color:var(--text);
     border-radius:999px;padding:7px 13px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
   .mini-btn.danger{color:var(--red)}
-  .check-row{display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:14px;cursor:pointer}
-  .check-row input{width:20px;height:20px;accent-color:#b7a93e}
   .tx-main{flex:1;min-width:0}
   .tx-main b{display:block;font-size:15px}
   .tx-main span{display:block;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.45;word-break:break-word}
@@ -291,8 +311,13 @@
       <p class="sub" id="assetTotalSub">Isi asetmu, totalnya menjadi nilai portofolio saat ini.</p>
     </section>
     <section class="card">
+      <h2>Alokasi aset</h2>
+      <p class="hint">Lihat aset mana yang paling mendominasi. Ketuk warna donat atau legendanya untuk melihat nama, saldo, dan porsinya.</p>
+      <div id="assetDonut"></div>
+    </section>
+    <section class="card">
       <h2>Aset saya</h2>
-      <p class="hint" id="assetHint">Catat isi portofoliomu apa adanya hari ini — tidak peduli dulu belinya berapa.</p>
+      <p class="hint" id="assetHint">Cukup isi nama aset dan saldo rupiahnya sekarang — totalnya otomatis masuk ke Home.</p>
       <div class="baseline-box hidden" id="baselineBox">
         <b>Satu langkah lagi: jadikan ini saldo awal</b>
         <p id="baselineText"></p>
@@ -329,7 +354,7 @@
       <h2>Nilai portofolio sekarang</h2>
       <p class="hint" id="statNilaiHint">Perbarui dua kolom ini setiap kali nilai investasimu berubah, supaya XIRR dan TWR tetap akurat.</p>
       <label class="field"><span>Nilai portofolio saat ini (Rp)</span>
-        <input type="number" id="inputNilaiSaatIni" min="0" step="any" inputmode="decimal">
+        <input type="text" id="inputNilaiSaatIni" inputmode="decimal">
       </label>
       <label class="field"><span>Tanggal penilaian</span>
         <input type="date" id="inputTanggalPenilaian">
@@ -415,11 +440,12 @@
       <h2 style="color:var(--text)">Cara pakai singkat</h2>
       <ol>
         <li>Hapus data contoh lewat tombol <b>Kosongkan semua data</b> di atas.</li>
-        <li>Tambahkan semua asetmu di halaman <b>Aset</b> apa adanya hari ini, termasuk <b>Kas Rupiah</b> — aset tidak perlu dijual dan riwayat lama tidak diperlukan.</li>
+        <li>Tambahkan semua asetmu di halaman <b>Aset</b>: cukup isi <b>nama aset</b> dan <b>saldo rupiahnya sekarang</b> — misalnya BITCOIN saldonya berapa rupiah hari ini, dan <b>Kas Rupiah</b> untuk saldo rupiahmu. Tidak perlu jumlah unit atau harga per unit. Totalnya otomatis masuk ke saldo portofolio di Home. Aset tidak perlu dijual dan riwayat lama tidak diperlukan.</li>
         <li>Tekan tombol <b>Jadikan total ini saldo awal hari ini</b> di halaman Aset. Itu titik mulai pencatatanmu (bukan setoran sungguhan), keuntungan mulai dari Rp0. Bila kamu sudah pernah mencatat saldo awal/transaksi, tombol ini tidak muncul dan tidak perlu dicatat lagi.</li>
-        <li>Setelah itu baru catat <b>Setor</b> = uang masuk dari bank: pilih aset tujuannya, jumlah aset itu bertambah otomatis. <b>Tarik</b> = uang keluar ke bank: pilih aset sumbernya, jumlahnya berkurang otomatis.</li>
-        <li><b>Tukar</b> = pindah antar-aset di dalam portofolio, misalnya Kas → BTC. Ini tidak memengaruhi XIRR/TWR.</li>
-        <li>Perbarui harga aset di halaman <b>Aset</b> setiap kali nilainya berubah; total portofolio, XIRR, dan TWR ikut terhitung ulang.</li>
+        <li>Setelah itu baru catat <b>Setor</b> = uang masuk dari bank: pilih aset tujuannya, saldo aset itu bertambah sebesar nominal. <b>Tarik</b> = uang keluar ke bank: pilih aset sumbernya, saldonya berkurang sebesar nominal.</li>
+        <li><b>Tukar</b> = pindah saldo antar-aset di dalam portofolio, misalnya Kas Rupiah → BITCOIN. Ini tidak memengaruhi XIRR/TWR.</li>
+        <li>Kalau harga naik/turun sehingga saldo aset berubah, <b>Edit saldo asetnya</b> di halaman Aset; total portofolio di Home, XIRR, dan TWR ikut terhitung ulang.</li>
+        <li>Chart <b>donat alokasi</b> di halaman Aset menunjukkan aset mana yang paling mendominasi — ketuk warna donat atau legendanya untuk melihat nama, saldo, dan porsi aset itu.</li>
         <li>Lihat hasilmu: <b>XIRR</b> untuk keuntungan uangmu, <b>TWR</b> untuk kinerja portofoliomu.</li>
       </ol>
     </section>
@@ -445,25 +471,17 @@
       <small id="txAsetHint">Pilihan mengikuti daftar di halaman Aset.</small>
     </label>
     <label class="field hidden" id="txAsetBaruField"><span>Nama aset baru</span>
-      <input type="text" id="txAsetBaru" placeholder="Contoh: BTC">
+      <input type="text" id="txAsetBaru" placeholder="Contoh: BITCOIN">
     </label>
     <label class="field"><span>Tanggal</span>
       <input type="date" id="txTanggal">
     </label>
     <label class="field"><span id="txNominalLabel">Nominal setor (Rp)</span>
-      <input type="number" id="txNominal" min="0" step="any" inputmode="decimal" placeholder="Contoh: 1000000">
+      <input type="text" id="txNominal" inputmode="decimal" placeholder="Contoh: 1.000.000">
+      <small id="txNominalPreview"></small>
     </label>
-    <div id="txHargaJumlah">
-      <label class="field"><span id="txHargaLabel">Harga beli per unit (Rp)</span>
-        <input type="number" id="txHarga" min="0" step="any" inputmode="decimal" placeholder="Contoh: 1000000000">
-      </label>
-      <label class="field"><span id="txJumlahLabel">Jumlah diterima</span>
-        <input type="number" id="txJumlah" min="0" step="any" inputmode="decimal" placeholder="Otomatis dari nominal ÷ harga">
-        <small>Terhitung otomatis. Boleh disesuaikan bila jumlah aktual dari exchange berbeda, misalnya kena fee — nominal arus kas tetap seperti yang kamu isi.</small>
-      </label>
-    </div>
     <label class="field"><span>Nilai portofolio tepat sebelum transaksi (Rp)</span>
-      <input type="number" id="txNilaiSebelum" min="0" step="any" inputmode="decimal" placeholder="Contoh: 12000000">
+      <input type="text" id="txNilaiSebelum" inputmode="decimal" placeholder="Contoh: 12.000.000">
       <small id="txNilaiSebelumHint">Lihat nilai portofoliomu tepat sebelum setor/tarik ini — angka ini dibutuhkan agar TWR akurat. Untuk setoran pertama, isi 0.</small>
     </label>
     <label class="field"><span>Catatan (boleh kosong)</span>
@@ -480,21 +498,14 @@
 <div class="sheet-backdrop" id="assetSheet">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="assetSheetTitle">
     <h2 id="assetSheetTitle">Tambah aset</h2>
-    <p class="hint">Isi asetmu apa adanya. Total semua aset menjadi nilai portofolio saat ini.</p>
+    <p class="hint">Cukup isi nama aset dan saldo rupiahnya sekarang. Total semua aset otomatis menjadi saldo portofolio di Home.</p>
     <div class="error" id="assetError"></div>
-    <label class="check-row"><input type="checkbox" id="assetKas"> Ini Kas Rupiah (harga terkunci Rp1)</label>
     <label class="field"><span>Nama / simbol aset</span>
-      <input type="text" id="assetNama" placeholder="Contoh: BTC">
+      <input type="text" id="assetNama" placeholder="Contoh: BITCOIN">
     </label>
-    <label class="field"><span id="assetJumlahLabel">Jumlah</span>
-      <input type="number" id="assetJumlah" min="0" step="any" inputmode="decimal" placeholder="Contoh: 0,05">
-    </label>
-    <label class="field"><span>Harga sekarang per unit (Rp)</span>
-      <input type="number" id="assetHarga" min="0" step="any" inputmode="decimal" placeholder="Contoh: 1000000000">
-    </label>
-    <label class="field" id="assetRataField"><span>Harga rata-rata beli per unit (Rp, boleh kosong)</span>
-      <input type="number" id="assetHargaRata" min="0" step="any" inputmode="decimal" placeholder="Kosongkan bila tidak tahu">
-      <small>Bila diisi, halaman Aset menampilkan untung/rugi aset ini. Bila tidak tahu, kosongkan saja.</small>
+    <label class="field"><span>Saldo aset ini (Rp)</span>
+      <input type="text" id="assetSaldo" inputmode="decimal" placeholder="Contoh: 1.290.000">
+      <small id="assetSaldoPreview">Isi nilai rupiah aset ini sekarang, misalnya saldo BITCOIN-mu hari ini Rp1.290.000.</small>
     </label>
     <div class="btn-row">
       <button class="btn btn-ghost" id="assetCancel" type="button">Batal</button>
@@ -507,30 +518,20 @@
 <div class="sheet-backdrop" id="swapSheet">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="swapSheetTitle">
     <h2 id="swapSheetTitle">Tukar antar-aset</h2>
-    <p class="hint">Pindah dari satu aset ke aset lain di dalam portofolio, misalnya Kas → BTC.
+    <p class="hint">Pindah saldo dari satu aset ke aset lain di dalam portofolio, misalnya Kas Rupiah → BITCOIN.
       Ini bukan setor/tarik, jadi tidak memengaruhi XIRR/TWR.</p>
     <div class="error" id="swapError"></div>
     <label class="field"><span>Aset asal</span><select id="swapAsal"></select></label>
-    <label class="field"><span>Aset tujuan</span><select id="swapTujuan"></select></label>
+    <label class="field"><span>Aset tujuan</span><select id="swapTujuan"></select>
+      <small id="swapSaldoHint"></small>
+    </label>
     <label class="field"><span>Tanggal</span><input type="date" id="swapTanggal"></label>
     <label class="field"><span>Nominal ditukar (Rp)</span>
-      <input type="number" id="swapNominal" min="0" step="any" inputmode="decimal" placeholder="Contoh: 2000000">
-    </label>
-    <label class="field"><span>Harga aset asal per unit (Rp)</span>
-      <input type="number" id="swapHargaAsal" min="0" step="any" inputmode="decimal">
-    </label>
-    <label class="field"><span>Jumlah aset asal berkurang</span>
-      <input type="number" id="swapJumlahAsal" min="0" step="any" inputmode="decimal">
-    </label>
-    <label class="field"><span>Harga aset tujuan per unit (Rp)</span>
-      <input type="number" id="swapHargaTujuan" min="0" step="any" inputmode="decimal">
-    </label>
-    <label class="field"><span>Jumlah aset tujuan bertambah</span>
-      <input type="number" id="swapJumlahTujuan" min="0" step="any" inputmode="decimal">
-      <small>Jumlah terhitung otomatis dari nominal ÷ harga, boleh disesuaikan dengan jumlah aktual dari exchange.</small>
+      <input type="text" id="swapNominal" inputmode="decimal" placeholder="Contoh: 100.000">
+      <small id="swapNominalPreview"></small>
     </label>
     <label class="field"><span>Catatan (boleh kosong)</span>
-      <input type="text" id="swapCatatan" placeholder="Contoh: beli BTC dari kas">
+      <input type="text" id="swapCatatan" placeholder="Contoh: beli BITCOIN dari kas">
     </label>
     <div class="btn-row">
       <button class="btn btn-ghost" id="swapCancel" type="button">Batal</button>
@@ -556,6 +557,8 @@
 "use strict";
 const STORAGE_KEY = "personal-investment-v1";
 const PASTELS = ["#f4b7cd", "#b7e6c9", "#f7e7a0", "#c9c5f5"];
+const ASSET_COLORS = ["#f28bb4", "#4ade80", "#facc15", "#818cf8", "#38bdf8",
+  "#fb923c", "#e879f9", "#2dd4bf", "#f87171", "#a3e635"];
 
 const sampleState = () => ({
   contoh: true,
@@ -574,6 +577,7 @@ let state = loadState();
 let txFilter = "semua";
 let sheetJenis = "setor";
 let editingAsetId = null;
+let selectedAsetId = null; // null = aset terbesar, "__total__" = tampilkan total
 let confirmCallback = null;
 let deferredInstallPrompt = null;
 
@@ -590,7 +594,18 @@ function loadState() {
     // Migrasi data lama: tambahkan aset & tukar tanpa mengubah transaksi/hitungan lama.
     if (!Array.isArray(parsed.aset)) parsed.aset = [];
     if (!Array.isArray(parsed.tukar)) parsed.tukar = [];
-    return Object.assign(sampleState(), parsed, { contoh: !!parsed.contoh });
+    // Model aset lama {jumlah, harga} dikonversi menjadi saldo saja {saldo}.
+    parsed.aset = parsed.aset.map((a) => {
+      const saldo = isFinite(a.saldo)
+        ? Number(a.saldo)
+        : (Number(a.jumlah) || 0) * (a.kas ? 1 : (Number(a.harga) || 0));
+      return { id: a.id || ("aset-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8)), nama: a.nama || "Aset", saldo };
+    });
+    const merged = Object.assign(sampleState(), parsed, { contoh: !!parsed.contoh });
+    if (merged.aset.length) {
+      merged.nilaiSaatIni = merged.aset.reduce((s, a) => s + (a.saldo || 0), 0);
+    }
+    return merged;
   } catch (e) {
     return sampleState();
   }
@@ -617,16 +632,53 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const parseDate = (iso) => new Date(iso + "T00:00:00").getTime();
 const DAY = 86400000;
 const todayIso = () => new Date().toISOString().slice(0, 10);
-const fmtQty = (n) => {
-  if (!isFinite(n)) return "0";
-  return Number(n).toLocaleString("id-ID", { maximumFractionDigits: 8 });
-};
 const newId = (prefix) => prefix + "-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8);
-const assetValue = (a) => (a.jumlah || 0) * (a.kas ? 1 : (a.harga || 0));
+// Baca angka format Indonesia: "1.290.000", "1290000", dan "1.290.000,50" semua benar.
+const parseRpInput = (raw) => {
+  if (typeof raw === "number") return raw;
+  let s = String(raw ?? "").trim().replace(/^rp\.?\s*/i, "").replace(/\s/g, "");
+  if (!s) return NaN;
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+  return parseFloat(s);
+};
+// Tampilkan ribuan dengan titik saat mengetik, desimal tetap koma.
+const formatMoneyTyping = (raw) => {
+  const s = String(raw ?? "").replace(/[^\d,]/g, "");
+  if (!s) return "";
+  const [intPart, ...rest] = s.split(",");
+  const grouped = (intPart.replace(/^0+(?=\d)/, "") || "0")
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  return rest.length ? grouped + "," + rest.join("").slice(0, 2) : grouped;
+};
+const fmtInputNumber = (n) => isFinite(n)
+  ? Number(n).toLocaleString("id-ID", { maximumFractionDigits: 2 })
+  : "";
+function wireMoneyInput(id, previewId, previewText) {
+  const el = $(id);
+  const update = () => {
+    el.value = formatMoneyTyping(el.value);
+    if (previewId) {
+      const v = parseRpInput(el.value);
+      $(previewId).textContent = el.value && isFinite(v)
+        ? "Terbaca: " + fmtRp(v) + (previewText ? " · " + previewText(v) : "")
+        : (previewText ? previewText(NaN) : "");
+    }
+  };
+  el.addEventListener("input", update);
+  return update;
+}
+const assetValue = (a) => a.saldo || 0;
 const totalAset = () => (state.aset || []).reduce((s, a) => s + assetValue(a), 0);
 const findAsset = (id, nama) =>
   (state.aset || []).find((a) => a.id === id) ||
   (state.aset || []).find((a) => nama && a.nama.toLowerCase() === String(nama).toLowerCase()) || null;
+// Warna mengikuti urutan aset di daftar, jadi tetap sama walau saldo berubah.
+const assetColor = (a) => {
+  const idx = (state.aset || []).findIndex((x) => x.id === a.id);
+  return ASSET_COLORS[(idx < 0 ? 0 : idx) % ASSET_COLORS.length];
+};
+const fmtAlloc = (r) => fmtPct(r).replace("+", "");
 function syncFromAssets(tanggal) {
   if (!(state.aset || []).length) return;
   state.nilaiSaatIni = totalAset();
@@ -736,14 +788,12 @@ function chartHtml(periods) {
 
 function txRowHtml(t, withDelete) {
   const setor = t.jenis === "setor";
-  const asetInfo = t.asetNama
-    ? " · " + esc(t.asetNama) + " " + (setor ? "+" : "−") + fmtQty(t.jumlahAset || 0)
-    : "";
+  const asetInfo = t.asetNama ? " · " + esc(t.asetNama) : "";
   return '<div class="tx-row">' +
     '<div class="tx-ic ' + t.jenis + '">' + (setor ? "+" : "−") + "</div>" +
     '<div class="tx-main"><b>' + (setor ? "Setor" : "Tarik") + asetInfo + "</b><span>" +
       fmtDate(t.tanggal) + " · Nilai sebelum: " + fmtRp(t.nilaiSebelum) +
-      (t.asetNama && t.hargaAset ? " · Harga " + fmtRp(t.hargaAset) : "") +
+      (t.asetNama ? "<br>Saldo " + esc(t.asetNama) + (setor ? " bertambah " : " berkurang ") + fmtRp(t.nominal) : "") +
       (t.catatan ? "<br>" + esc(t.catatan) : "") + "</span></div>" +
     '<div class="tx-amt ' + (setor ? "pos" : "neg") + '">' + (setor ? "+" : "−") + fmtRp(t.nominal) + "</div>" +
     (withDelete ? '<button class="tx-del" type="button" data-delete="' + esc(t.id) + '" aria-label="Hapus transaksi">🗑</button>' : "") +
@@ -754,8 +804,8 @@ function swapRowHtml(s, withDelete) {
   return '<div class="tx-row">' +
     '<div class="tx-ic tukar">⇄</div>' +
     '<div class="tx-main"><b>Tukar · ' + esc(s.asalNama) + " → " + esc(s.tujuanNama) + "</b><span>" +
-      fmtDate(s.tanggal) + " · " + esc(s.asalNama) + " −" + fmtQty(s.jumlahAsal) +
-      " · " + esc(s.tujuanNama) + " +" + fmtQty(s.jumlahTujuan) +
+      fmtDate(s.tanggal) + " · Saldo " + esc(s.asalNama) + " berkurang " + fmtRp(s.nominal) +
+      ", saldo " + esc(s.tujuanNama) + " bertambah " + fmtRp(s.nominal) +
       "<br>Tidak memengaruhi XIRR/TWR" +
       (s.catatan ? "<br>" + esc(s.catatan) : "") + "</span></div>" +
     '<div class="tx-amt">' + fmtRp(s.nominal) + "</div>" +
@@ -763,30 +813,71 @@ function swapRowHtml(s, withDelete) {
     "</div>";
 }
 
+function donutHtml() {
+  const list = [...(state.aset || [])].sort((a, b) => b.saldo - a.saldo);
+  const total = totalAset();
+  if (!list.length || total <= 0) {
+    return '<div class="empty">Belum ada aset bersaldo.<br>' +
+      "Tambahkan asetmu (nama + saldo rupiahnya), donat alokasinya akan muncul di sini.<br><br>" +
+      '<button class="btn btn-primary" type="button" data-donut-add="1" style="width:auto">+ Tambah aset</button></div>';
+  }
+  // Pilihan awal: aset terbesar. Klik aset yang sama lagi = kembali ke total.
+  let selected = selectedAsetId === "__total__"
+    ? null
+    : list.find((a) => a.id === selectedAsetId) || list[0];
+  const R = 72, C = 2 * Math.PI * R;
+  let start = 0;
+  const segments = list.map((a) => {
+    const frac = a.saldo / total;
+    const len = frac * C;
+    const dash = list.length > 1 ? Math.max(0, len - 2) : len;
+    const seg = '<circle class="donut-seg' + (selected && a.id === selected.id ? " selected" : "") +
+      '" cx="100" cy="100" r="' + R + '" fill="none" stroke="' + assetColor(a) +
+      '" stroke-width="' + (selected && a.id === selected.id ? 38 : 32) +
+      '" stroke-dasharray="' + dash.toFixed(3) + " " + (C - dash).toFixed(3) +
+      '" stroke-dashoffset="' + (-start).toFixed(3) +
+      '" transform="rotate(-90 100 100)" tabindex="0" role="button" data-donut-asset="' + esc(a.id) +
+      '" data-frac="' + frac + '" aria-label="' + esc(a.nama) + " " + fmtRp(a.saldo) + " " + fmtAlloc(frac) + '">' +
+      "<title>" + esc(a.nama) + " — " + fmtRp(a.saldo) + " (" + fmtAlloc(frac) + ")</title></circle>";
+    start += len;
+    return seg;
+  }).join("");
+  const center = selected
+    ? "<div><b>" + esc(selected.nama) + "</b><span>" + fmtAlloc(selected.saldo / total) +
+      "<br>" + fmtRp(selected.saldo) + "</span></div>"
+    : "<div><b>" + fmtRp(total) + "</b><span>Total semua aset<br>100%</span></div>";
+  const legend = list.map((a) =>
+    '<button type="button" data-donut-legend="' + esc(a.id) + '"' +
+      (selected && a.id === selected.id ? ' class="selected" aria-pressed="true"' : ' aria-pressed="false"') + ">" +
+      '<span class="donut-dot" style="background:' + assetColor(a) + '"></span>' +
+      '<span class="lg-main"><b>' + esc(a.nama) + "</b><span>" + fmtRp(a.saldo) + "</span></span>" +
+      '<span class="lg-pct">' + fmtAlloc(a.saldo / total) + "</span></button>").join("");
+  const info = selected
+    ? "<b>" + esc(selected.nama) + "</b> — saldo " + fmtRp(selected.saldo) + " · " +
+      fmtAlloc(selected.saldo / total) + " dari total aset " + fmtRp(total) + "."
+    : "<b>Total semua aset</b> — " + fmtRp(total) + " · 100%. Ketuk satu warna untuk melihat asetnya.";
+  return '<div class="donut-wrap"><div class="donut-figure">' +
+    '<svg viewBox="0 0 200 200" role="img" aria-label="Donat alokasi aset">' + segments + "</svg>" +
+    '<div class="donut-center">' + center + "</div></div>" +
+    '<div class="donut-legend">' + legend + "</div></div>" +
+    '<div class="donut-info" id="donutInfo">' + info + "</div>";
+}
+
 function assetListHtml() {
   const list = state.aset || [];
   if (!list.length) {
-    return '<div class="empty">Belum ada aset.<br>Tambahkan semua asetmu apa adanya hari ini, misalnya BTC, ETH, dan Kas Rupiah.<br>' +
+    return '<div class="empty">Belum ada aset.<br>Tambahkan semua asetmu: cukup nama dan saldo rupiahnya sekarang, misalnya BITCOIN dan Kas Rupiah.<br>' +
       "Setelah semua masuk, tekan tombol saldo awal yang muncul di atas.</div>";
   }
   const total = totalAset();
   return [...list].sort((a, b) => assetValue(b) - assetValue(a)).map((a, i) => {
     const nilai = assetValue(a);
     const alokasi = total > 0 ? nilai / total : 0;
-    let gainHtml = "";
-    if (!a.kas && a.hargaRata > 0) {
-      const gain = (a.harga - a.hargaRata) * a.jumlah;
-      const gainPct = a.hargaRata > 0 ? a.harga / a.hargaRata - 1 : null;
-      gainHtml = '<span class="' + (gain < 0 ? "neg" : "pos") + '">' +
-        (gain < 0 ? "Rugi " : "Untung ") + fmtRp(Math.abs(gain)) + " (" + fmtPct(gainPct) +
-        ") dari harga rata-rata " + fmtRp(a.hargaRata) + "</span>";
-    }
     return '<div class="asset-row"><div class="asset-head">' +
-      '<div class="asset-main"><b>' + esc(a.nama) + "</b><span>" +
-        fmtQty(a.jumlah) + (a.kas ? " Rupiah" : " unit × " + fmtRp(a.harga)) + "</span>" + gainHtml + "</div>" +
-      '<div class="asset-val"><b>' + fmtRp(nilai) + "</b><span>" + fmtPct(alokasi).replace("+", "") + "</span></div>" +
+      '<div class="asset-main"><b>' + esc(a.nama) + "</b><span>Saldo aset ini</span></div>" +
+      '<div class="asset-val"><b>' + fmtRp(nilai) + "</b><span>" + fmtAlloc(alokasi) + "</span></div>" +
       '</div><div class="alloc"><i style="width:' + Math.min(100, alokasi * 100) +
-        "%;background:" + PASTELS[i % PASTELS.length] + '"></i></div>' +
+        "%;background:" + assetColor(a) + '"></i></div>' +
       '<div class="asset-tools">' +
         '<button class="mini-btn" type="button" data-edit-asset="' + esc(a.id) + '">Edit</button>' +
         '<button class="mini-btn danger" type="button" data-delete-asset="' + esc(a.id) + '">Hapus</button>' +
@@ -836,20 +927,38 @@ function render() {
   // Aset
   $("assetTotal").textContent = fmtRp(totalAset());
   $("assetTotalSub").textContent = (state.aset || []).length
-    ? "Total ini menjadi nilai portofolio saat ini di Home dan Statistik."
-    : "Isi asetmu, totalnya menjadi nilai portofolio saat ini.";
+    ? "Total ini otomatis menjadi saldo portofoliomu di Home dan Statistik."
+    : "Isi nama dan saldo tiap aset, totalnya otomatis masuk ke Home.";
   $("assetHint").textContent = r.baselinePending
     ? "Asetmu sudah tercatat. Tekan tombol saldo awal di bawah ini agar keuntungan mulai dihitung dari hari ini — aset tidak perlu dijual dan riwayat lama tidak diperlukan."
     : state.transaksi.length
-      ? "Catat isi portofoliomu apa adanya. Total aset menjadi nilai portofolio sekarang; saldo awal/transaksi sudah tercatat, jadi tidak perlu mencatat saldo awal lagi. Mengubah harga/jumlah aset tidak membuat transaksi setor/tarik."
-      : "Mulai dari sini: kosongkan data contoh, tambahkan semua asetmu termasuk Kas Rupiah, lalu tekan tombol saldo awal yang muncul. Setelah itu baru catat setor/tarik sungguhan.";
+      ? "Isi saldo tiap aset apa adanya sekarang. Totalnya menjadi saldo portofolio di Home; saldo awal/transaksi sudah tercatat, jadi tidak perlu mencatat saldo awal lagi. Kalau harga naik/turun, cukup Edit saldo asetnya — itu bukan transaksi setor/tarik."
+      : "Mulai dari sini: kosongkan data contoh, tambahkan semua asetmu termasuk Kas Rupiah (cukup nama + saldo rupiahnya), lalu tekan tombol saldo awal yang muncul. Setelah itu baru catat setor/tarik sungguhan.";
   $("baselineBox").classList.toggle("hidden", !r.baselinePending);
   if (r.baselinePending) {
     $("baselineText").textContent =
       "Total asetmu sekarang " + fmtRp(totalAset()) + ". Jadikan angka ini titik mulai pencatatan hari ini: " +
       "keuntungan mulai dari Rp0 dan pertumbuhan berikutnya terhitung dari sini. Ini bukan setoran sungguhan, " +
-      "jumlah asetmu tidak berubah, dan aset tidak perlu dijual.";
+      "saldo asetmu tidak berubah, dan aset tidak perlu dijual.";
   }
+  $("assetDonut").innerHTML = donutHtml();
+  const pilihDonat = (id) => {
+    const terbesar = [...(state.aset || [])].sort((a, b) => b.saldo - a.saldo)[0];
+    const sedangTampil = selectedAsetId === "__total__" ? null
+      : (findAsset(selectedAsetId) || terbesar || {}).id;
+    selectedAsetId = sedangTampil === id ? "__total__" : id;
+    render();
+  };
+  document.querySelectorAll("[data-donut-asset]").forEach((seg) => {
+    seg.addEventListener("click", () => pilihDonat(seg.dataset.donutAsset));
+    seg.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pilihDonat(seg.dataset.donutAsset); }
+    });
+  });
+  document.querySelectorAll("[data-donut-legend]").forEach((btn) =>
+    btn.addEventListener("click", () => pilihDonat(btn.dataset.donutLegend)));
+  document.querySelectorAll("[data-donut-add]").forEach((btn) =>
+    btn.addEventListener("click", () => openAssetSheet(null)));
   $("assetList").innerHTML = assetListHtml();
   document.querySelectorAll("[data-edit-asset]").forEach((btn) =>
     btn.addEventListener("click", () => openAssetSheet(btn.dataset.editAsset)));
@@ -867,12 +976,12 @@ function render() {
       const t = state.transaksi.find((x) => x.id === btn.dataset.delete);
       if (!t) return;
       const aset = t.asetId || t.asetNama ? findAsset(t.asetId, t.asetNama) : null;
-      if (t.jenis === "setor" && aset && aset.jumlah + 1e-12 < (t.jumlahAset || 0)) {
-        askConfirm("Jumlah aset tidak cukup",
-          "Transaksi setor ini menambah " + fmtQty(t.jumlahAset) + " " + aset.nama +
-          ", tetapi jumlah " + aset.nama + " sekarang hanya " + fmtQty(aset.jumlah) +
-          ". Menghapusnya akan membuat jumlah aset negatif, jadi transaksi ini belum dihapus. " +
-          "Periksa dulu riwayat tukar/tarik setelahnya, atau edit jumlah asetnya di halaman Aset.",
+      if (t.jenis === "setor" && aset && aset.saldo + 1e-9 < t.nominal) {
+        askConfirm("Saldo aset tidak cukup",
+          "Transaksi setor ini menambah saldo " + aset.nama + " sebesar " + fmtRp(t.nominal) +
+          ", tetapi saldo " + aset.nama + " sekarang hanya " + fmtRp(aset.saldo) +
+          ". Menghapusnya akan membuat saldo aset negatif, jadi transaksi ini belum dihapus. " +
+          "Periksa dulu riwayat tukar/tarik setelahnya, atau edit saldo asetnya di halaman Aset.",
           () => {});
         $("confirmOk").textContent = "Mengerti";
         return;
@@ -880,11 +989,11 @@ function render() {
       askConfirm("Hapus transaksi ini?",
         (t.jenis === "setor" ? "Setor " : "Tarik ") + fmtRp(t.nominal) + " pada " + fmtDate(t.tanggal) +
         " akan dihapus dan semua hasil dihitung ulang." +
-        (aset ? " Jumlah " + aset.nama + " juga dibalikkan " +
-          (t.jenis === "setor" ? "berkurang " : "bertambah ") + fmtQty(t.jumlahAset || 0) + "." : ""),
+        (aset ? " Saldo " + aset.nama + " juga dibalikkan " +
+          (t.jenis === "setor" ? "berkurang " : "bertambah ") + fmtRp(t.nominal) + "." : ""),
         () => {
           if (aset) {
-            aset.jumlah = Math.max(0, aset.jumlah + (t.jenis === "setor" ? -(t.jumlahAset || 0) : (t.jumlahAset || 0)));
+            aset.saldo = Math.max(0, aset.saldo + (t.jenis === "setor" ? -t.nominal : t.nominal));
           }
           state.transaksi = state.transaksi.filter((x) => x.id !== t.id);
           if ((state.aset || []).length) syncFromAssets();
@@ -898,21 +1007,21 @@ function render() {
       if (!s) return;
       const asal = findAsset(s.asalId, s.asalNama);
       const tujuan = findAsset(s.tujuanId, s.tujuanNama);
-      if (tujuan && tujuan.jumlah + 1e-12 < s.jumlahTujuan) {
-        askConfirm("Jumlah aset tidak cukup",
-          "Riwayat tukar ini menambah " + fmtQty(s.jumlahTujuan) + " " + tujuan.nama +
-          ", tetapi jumlahnya sekarang hanya " + fmtQty(tujuan.jumlah) +
-          ". Menghapusnya akan membuat jumlah aset negatif, jadi riwayat ini belum dihapus.",
+      if (tujuan && tujuan.saldo + 1e-9 < s.nominal) {
+        askConfirm("Saldo aset tidak cukup",
+          "Riwayat tukar ini menambah saldo " + tujuan.nama + " sebesar " + fmtRp(s.nominal) +
+          ", tetapi saldonya sekarang hanya " + fmtRp(tujuan.saldo) +
+          ". Menghapusnya akan membuat saldo aset negatif, jadi riwayat ini belum dihapus.",
           () => {});
         $("confirmOk").textContent = "Mengerti";
         return;
       }
       askConfirm("Hapus riwayat tukar ini?",
         "Tukar " + s.asalNama + " → " + s.tujuanNama + " sebesar " + fmtRp(s.nominal) +
-        " pada " + fmtDate(s.tanggal) + " akan dihapus dan jumlah kedua aset dibalikkan.",
+        " pada " + fmtDate(s.tanggal) + " akan dihapus dan saldo kedua aset dibalikkan.",
         () => {
-          if (asal) asal.jumlah += s.jumlahAsal;
-          if (tujuan) tujuan.jumlah = Math.max(0, tujuan.jumlah - s.jumlahTujuan);
+          if (asal) asal.saldo += s.nominal;
+          if (tujuan) tujuan.saldo = Math.max(0, tujuan.saldo - s.nominal);
           state.tukar = state.tukar.filter((x) => x.id !== s.id);
           if ((state.aset || []).length) syncFromAssets();
           saveState(); render(); toast("Riwayat tukar dihapus");
@@ -921,15 +1030,15 @@ function render() {
   });
 
   // Statistik
-  if (document.activeElement !== $("inputNilaiSaatIni")) $("inputNilaiSaatIni").value = state.nilaiSaatIni;
+  if (document.activeElement !== $("inputNilaiSaatIni")) $("inputNilaiSaatIni").value = fmtInputNumber(state.nilaiSaatIni);
   if (document.activeElement !== $("inputTanggalPenilaian")) $("inputTanggalPenilaian").value = state.tanggalPenilaian;
   const punyaAset = (state.aset || []).length > 0;
   $("inputNilaiSaatIni").disabled = punyaAset;
   $("inputTanggalPenilaian").disabled = punyaAset;
   $("goAssetBtn").classList.toggle("hidden", !punyaAset);
   $("statNilaiHint").textContent = punyaAset
-    ? "Nilai ini berasal dari total halaman Aset (" + fmtRp(totalAset()) + "), jadi tidak diisi manual agar tidak dobel. Perbarui harga/jumlah aset di halaman Aset."
-    : "Perbarui dua kolom ini setiap kali nilai investasimu berubah, supaya XIRR dan TWR tetap akurat. Bila halaman Aset diisi, nilai ini otomatis mengikuti total aset.";
+    ? "Nilai ini berasal dari total saldo halaman Aset (" + fmtRp(totalAset()) + "), jadi tidak diisi manual agar tidak dobel. Perbarui saldo aset di halaman Aset."
+    : "Perbarui dua kolom ini setiap kali nilai investasimu berubah, supaya XIRR dan TWR tetap akurat. Bila halaman Aset diisi, nilai ini otomatis mengikuti total saldo aset.";
   $("statPeriode").textContent = r.baselinePending
     ? "Saldo awal belum dicatat. Tekan tombol “Jadikan total ini saldo awal hari ini” di halaman Aset agar XIRR/TWR mulai terhitung."
     : r.tx.length
@@ -976,45 +1085,32 @@ document.querySelectorAll("#txFilter .chip").forEach((chip) => {
 /* ---------- Halaman Aset ---------- */
 function assetOptionsHtml(includeManual) {
   const opts = (state.aset || []).map((a) =>
-    '<option value="' + esc(a.id) + '">' + esc(a.nama) + " — " + fmtQty(a.jumlah) +
-    (a.kas ? " Rupiah" : " unit") + " · " + fmtRp(assetValue(a)) + "</option>").join("");
+    '<option value="' + esc(a.id) + '">' + esc(a.nama) + " — saldo " + fmtRp(a.saldo) + "</option>").join("");
   return opts +
     '<option value="__new__">+ Aset baru…</option>' +
     (includeManual ? '<option value="__manual__">Tanpa aset (catat manual seperti sebelumnya)</option>' : "");
 }
-function refreshAssetKasUi() {
-  const kas = $("assetKas").checked;
-  if (kas) {
-    $("assetNama").value = "Kas Rupiah";
-    $("assetHarga").value = 1;
-    $("assetHargaRata").value = "";
-  }
-  $("assetNama").disabled = kas;
-  $("assetHarga").disabled = kas;
-  $("assetRataField").classList.toggle("hidden", kas);
-  $("assetJumlahLabel").textContent = kas ? "Jumlah kas (Rp)" : "Jumlah";
-}
-function openAssetSheet(id, presetKas) {
+const assetSaldoPreviewText = (v) => isFinite(v)
+  ? "Saldo ini masuk ke total aset dan saldo portofolio di Home."
+  : "Isi nilai rupiah aset ini sekarang, misalnya saldo BITCOIN-mu hari ini Rp1.290.000.";
+const updateAssetSaldoPreview = wireMoneyInput("assetSaldo", "assetSaldoPreview", assetSaldoPreviewText);
+function openAssetSheet(id, presetNama) {
   editingAsetId = id || null;
   const a = id ? findAsset(id) : null;
   $("assetSheetTitle").textContent = a ? "Edit aset" : "Tambah aset";
   $("assetError").classList.remove("show");
-  $("assetKas").checked = presetKas ? true : !!(a && a.kas);
-  $("assetNama").value = a ? a.nama : "";
-  $("assetJumlah").value = a ? a.jumlah : "";
-  $("assetHarga").value = a ? (a.kas ? 1 : a.harga) : "";
-  $("assetHargaRata").value = a && a.hargaRata ? a.hargaRata : "";
-  refreshAssetKasUi();
+  $("assetNama").value = a ? a.nama : (presetNama || "");
+  $("assetSaldo").value = a ? fmtInputNumber(a.saldo) : "";
+  updateAssetSaldoPreview();
   $("assetSheet").classList.add("show");
 }
 function closeAssetSheet() { $("assetSheet").classList.remove("show"); }
-$("addAssetBtn").addEventListener("click", () => openAssetSheet(null, false));
+$("addAssetBtn").addEventListener("click", () => openAssetSheet(null));
 $("addKasBtn").addEventListener("click", () => {
-  const kas = (state.aset || []).find((a) => a.kas);
-  if (kas) openAssetSheet(kas.id, false);
-  else openAssetSheet(null, true);
+  const kas = (state.aset || []).find((a) => a.nama.toLowerCase() === "kas rupiah");
+  if (kas) openAssetSheet(kas.id);
+  else openAssetSheet(null, "Kas Rupiah");
 });
-$("assetKas").addEventListener("change", refreshAssetKasUi);
 $("assetCancel").addEventListener("click", closeAssetSheet);
 $("assetSheet").addEventListener("click", (e) => { if (e.target === $("assetSheet")) closeAssetSheet(); });
 $("goAssetBtn").addEventListener("click", () => showPage("aset"));
@@ -1024,7 +1120,7 @@ $("baselineBtn").addEventListener("click", () => {
   const total = totalAset();
   askConfirm("Jadikan saldo awal hari ini?",
     "Total asetmu " + fmtRp(total) + " akan dicatat sebagai saldo awal per " + fmtDate(todayIso()) +
-    ". Ini titik mulai pencatatan, bukan setoran sungguhan: jumlah asetmu tidak berubah, aset tidak dijual, " +
+    ". Ini titik mulai pencatatan, bukan setoran sungguhan: saldo asetmu tidak berubah, aset tidak dijual, " +
     "dan keuntungan mulai dihitung dari Rp0. Riwayat lama tidak ikut terhitung.",
     () => {
       if (!needsBaseline()) { render(); return; }
@@ -1045,33 +1141,27 @@ $("baselineBtn").addEventListener("click", () => {
 });
 
 $("assetSave").addEventListener("click", () => {
-  const kas = $("assetKas").checked;
-  const nama = kas ? "Kas Rupiah" : $("assetNama").value.trim();
-  const jumlah = parseFloat($("assetJumlah").value);
-  const harga = kas ? 1 : parseFloat($("assetHarga").value);
-  const hargaRataRaw = $("assetHargaRata").value;
-  const hargaRata = kas || hargaRataRaw === "" ? null : parseFloat(hargaRataRaw);
+  const nama = $("assetNama").value.trim();
+  const saldo = parseRpInput($("assetSaldo").value);
   const err = (msg) => { const el = $("assetError"); el.textContent = msg; el.classList.add("show"); };
-  if (!nama) return err("Isi nama/simbol asetnya dulu, misalnya BTC.");
+  if (!nama) return err("Isi nama/simbol asetnya dulu, misalnya BITCOIN.");
   if ((state.aset || []).some((a) => a.id !== editingAsetId && a.nama.toLowerCase() === nama.toLowerCase()))
     return err("Aset " + nama + " sudah ada. Edit aset yang sudah ada saja agar tidak dobel.");
-  if (!isFinite(jumlah) || jumlah < 0) return err("Jumlah aset tidak boleh kosong atau negatif.");
-  if (!isFinite(harga) || harga <= 0) return err("Harga sekarang harus lebih dari Rp0.");
-  if (hargaRata !== null && (!isFinite(hargaRata) || hargaRata <= 0))
-    return err("Harga rata-rata beli harus lebih dari Rp0, atau kosongkan bila tidak tahu.");
+  if (!isFinite(saldo) || saldo < 0)
+    return err("Saldo aset tidak boleh kosong atau negatif. Isi nilai rupiahnya sekarang, misalnya 1.290.000.");
 
   if (editingAsetId) {
-    const a = findAsset(editingAsetId);
-    if (!a) return err("Aset tidak ditemukan. Tutup lalu coba lagi.");
-    Object.assign(a, { nama, jumlah, harga, hargaRata, kas });
+    const idx = (state.aset || []).findIndex((a) => a.id === editingAsetId);
+    if (idx < 0) return err("Aset tidak ditemukan. Tutup lalu coba lagi.");
+    state.aset[idx] = { id: editingAsetId, nama, saldo };
   } else {
-    state.aset.push({ id: newId("aset"), nama, jumlah, harga, hargaRata, kas });
+    state.aset.push({ id: newId("aset"), nama, saldo });
   }
   syncFromAssets();
   saveState();
   closeAssetSheet();
   render();
-  toast("Aset tersimpan. Total portofolio " + fmtRp(totalAset()));
+  toast("Aset tersimpan. Saldo portofolio di Home " + fmtRp(totalAset()));
 });
 
 function deleteAsset(id) {
@@ -1084,14 +1174,14 @@ function deleteAsset(id) {
     else { state.nilaiSaatIni = nilaiSebelumHapus; state.tanggalPenilaian = todayIso(); }
     saveState(); render(); toast("Aset " + a.nama + " dihapus");
   };
-  if (a.jumlah > 0) {
-    askConfirm("Hapus aset yang masih ada isinya?",
-      a.nama + " masih berjumlah " + fmtQty(a.jumlah) + " senilai " + fmtRp(assetValue(a)) +
+  if (a.saldo > 0) {
+    askConfirm("Hapus aset yang masih ada saldonya?",
+      a.nama + " masih bersaldo " + fmtRp(a.saldo) +
       ". Menghapusnya membuat total portofolio turun sebesar itu dan bisa mengacaukan return (seolah-olah rugi). " +
       "Hapus hanya bila ini salah input. Bila asetnya sudah dijual/ditukar, catat lewat Tarik/Tukar, bukan dihapus.",
       doDelete);
   } else {
-    askConfirm("Hapus aset ini?", "Aset " + a.nama + " yang jumlahnya 0 akan dihapus.", doDelete);
+    askConfirm("Hapus aset ini?", "Aset " + a.nama + " yang saldonya Rp0 akan dihapus.", doDelete);
   }
 }
 
@@ -1103,38 +1193,31 @@ function txSelectedAsset() {
 }
 function refreshTxAssetUi() {
   const v = $("txAset").value;
-  const manual = v === "__manual__";
   const aset = txSelectedAsset();
-  const kas = !!(aset && aset.kas) || ($("txAsetBaru").value.trim().toLowerCase() === "kas rupiah");
+  const nominal = parseRpInput($("txNominal").value);
   $("txAsetBaruField").classList.toggle("hidden", v !== "__new__");
-  $("txHargaJumlah").classList.toggle("hidden", manual);
-  $("txHargaLabel").textContent = sheetJenis === "setor" ? "Harga beli per unit (Rp)" : "Harga jual per unit (Rp)";
-  $("txJumlahLabel").textContent = sheetJenis === "setor" ? "Jumlah diterima" : "Jumlah terjual";
-  if (!manual) {
-    if (kas) $("txHarga").value = 1;
-    else if (aset && !$("txHarga").value) $("txHarga").value = aset.harga;
-    $("txHarga").disabled = kas;
-    $("txJumlah").disabled = kas;
-    syncTxJumlah();
-  }
+  $("txAsetHint").textContent = aset
+    ? "Saldo " + aset.nama + " sekarang " + fmtRp(aset.saldo) +
+      (isFinite(nominal) && nominal > 0
+        ? ", setelah " + sheetJenis + " menjadi " +
+          fmtRp(aset.saldo + (sheetJenis === "setor" ? nominal : -nominal)) + "."
+        : ". Saldonya " + (sheetJenis === "setor" ? "bertambah" : "berkurang") + " sebesar nominal.")
+    : v === "__new__"
+      ? "Aset baru akan dibuat dengan saldo sebesar nominal setor."
+      : "Pilihan mengikuti daftar di halaman Aset.";
   const punyaAset = (state.aset || []).length > 0;
   $("txNilaiSebelumHint").textContent = punyaAset
-    ? "Otomatis dari total halaman Aset saat ini (" + fmtRp(totalAset()) + "). Boleh dikoreksi bila nilai tepat sebelum transaksi berbeda."
+    ? "Otomatis dari total saldo halaman Aset saat ini (" + fmtRp(totalAset()) + "). Boleh dikoreksi bila nilai tepat sebelum transaksi berbeda."
     : "Lihat nilai portofoliomu tepat sebelum setor/tarik ini — angka ini dibutuhkan agar TWR akurat. Untuk setoran pertama, isi 0.";
 }
-function syncTxJumlah() {
-  const nominal = parseFloat($("txNominal").value);
-  const harga = parseFloat($("txHarga").value);
-  if (isFinite(nominal) && isFinite(harga) && harga > 0) {
-    $("txJumlah").value = Number((nominal / harga).toFixed(8));
-  }
-}
+const updateTxNominalPreview = wireMoneyInput("txNominal", "txNominalPreview");
+wireMoneyInput("txNilaiSebelum", null);
 function openTxSheet(jenis) {
   sheetJenis = jenis;
   $("txSheetTitle").textContent = jenis === "setor" ? "Setor dana" : "Tarik dana";
   $("txSheetHint").textContent = jenis === "setor"
-    ? "Uang masuk dari bank ke investasi. Pilih aset tujuannya, jumlah aset itu bertambah otomatis."
-    : "Uang keluar dari investasi ke bank. Pilih aset sumbernya, jumlah aset itu berkurang otomatis.";
+    ? "Uang masuk dari bank ke investasi. Pilih aset tujuannya, saldo aset itu bertambah sebesar nominal."
+    : "Uang keluar dari investasi ke bank. Pilih aset sumbernya, saldo aset itu berkurang sebesar nominal.";
   $("txNominalLabel").textContent = jenis === "setor" ? "Nominal setor (Rp)" : "Nominal tarik (Rp)";
   $("txAsetLabel").textContent = jenis === "setor" ? "Aset tujuan" : "Aset sumber";
   $("txAset").innerHTML = assetOptionsHtml(true);
@@ -1142,11 +1225,10 @@ function openTxSheet(jenis) {
   $("txAsetBaru").value = "";
   $("txTanggal").value = todayIso();
   $("txNominal").value = "";
-  $("txHarga").value = "";
-  $("txJumlah").value = "";
-  $("txNilaiSebelum").value = (state.aset || []).length
+  updateTxNominalPreview();
+  $("txNilaiSebelum").value = fmtInputNumber((state.aset || []).length
     ? totalAset()
-    : (state.transaksi.length ? state.nilaiSaatIni : 0);
+    : (state.transaksi.length ? state.nilaiSaatIni : 0));
   $("txCatatan").value = "";
   $("txError").classList.remove("show");
   refreshTxAssetUi();
@@ -1157,15 +1239,14 @@ $("btnSetor").addEventListener("click", () => openTxSheet("setor"));
 $("btnTarik").addEventListener("click", () => openTxSheet("tarik"));
 $("txCancel").addEventListener("click", closeTxSheet);
 $("txSheet").addEventListener("click", (e) => { if (e.target === $("txSheet")) closeTxSheet(); });
-$("txAset").addEventListener("change", () => { $("txHarga").value = ""; refreshTxAssetUi(); });
+$("txAset").addEventListener("change", refreshTxAssetUi);
 $("txAsetBaru").addEventListener("input", refreshTxAssetUi);
-$("txNominal").addEventListener("input", syncTxJumlah);
-$("txHarga").addEventListener("input", syncTxJumlah);
+$("txNominal").addEventListener("input", refreshTxAssetUi);
 
 $("txSave").addEventListener("click", () => {
   const tanggal = $("txTanggal").value;
-  const nominal = parseFloat($("txNominal").value);
-  const nilaiSebelum = parseFloat($("txNilaiSebelum").value);
+  const nominal = parseRpInput($("txNominal").value);
+  const nilaiSebelum = parseRpInput($("txNilaiSebelum").value);
   const catatan = $("txCatatan").value.trim();
   const pilihan = $("txAset").value;
   const manual = pilihan === "__manual__";
@@ -1177,27 +1258,23 @@ $("txSave").addEventListener("click", () => {
   if (sheetJenis === "tarik" && nominal > nilaiSebelum)
     return err("Nominal tarik (" + fmtRp(nominal) + ") lebih besar dari nilai portofolio sebelum transaksi (" + fmtRp(nilaiSebelum) + "). Periksa lagi angkanya.");
 
-  let aset = null, harga = null, jumlah = null;
+  let aset = null;
   if (!manual) {
     if (pilihan === "__new__") {
       const namaBaru = $("txAsetBaru").value.trim();
-      if (!namaBaru) return err("Isi nama aset barunya dulu, misalnya BTC.");
+      if (!namaBaru) return err("Isi nama aset barunya dulu, misalnya BITCOIN.");
       if ((state.aset || []).some((a) => a.nama.toLowerCase() === namaBaru.toLowerCase()))
         return err("Aset " + namaBaru + " sudah ada di halaman Aset. Pilih aset itu dari daftar.");
-      if (sheetJenis === "tarik") return err("Aset baru belum punya isi untuk ditarik. Pilih aset yang sudah ada.");
-      const kasBaru = namaBaru.toLowerCase() === "kas rupiah";
-      aset = { id: newId("aset"), nama: kasBaru ? "Kas Rupiah" : namaBaru, jumlah: 0, harga: kasBaru ? 1 : 0, hargaRata: null, kas: kasBaru };
+      if (sheetJenis === "tarik") return err("Aset baru belum punya saldo untuk ditarik. Pilih aset yang sudah ada.");
+      aset = { id: newId("aset"), nama: namaBaru, saldo: 0 };
       state.aset.push(aset);
     } else {
       aset = txSelectedAsset();
       if (!aset) return err("Pilih asetnya dulu ya.");
     }
-    harga = aset.kas ? 1 : parseFloat($("txHarga").value);
-    jumlah = parseFloat($("txJumlah").value);
-    if (!isFinite(harga) || harga <= 0) return err("Harga per unit harus lebih dari Rp0.");
-    if (!isFinite(jumlah) || jumlah <= 0) return err("Jumlah aset harus lebih dari 0. Isi nominal dan harga, jumlahnya terhitung otomatis.");
-    if (sheetJenis === "tarik" && jumlah > aset.jumlah + 1e-12)
-      return err("Jumlah " + aset.nama + " yang dijual (" + fmtQty(jumlah) + ") lebih besar dari yang kamu punya (" + fmtQty(aset.jumlah) + "). Periksa lagi angkanya.");
+    if (sheetJenis === "tarik" && nominal > aset.saldo + 1e-9)
+      return err("Nominal tarik (" + fmtRp(nominal) + ") lebih besar dari saldo " + aset.nama +
+        " (" + fmtRp(aset.saldo) + "). Kurangi nominalnya atau pilih aset lain.");
   }
 
   const tx = {
@@ -1206,21 +1283,7 @@ $("txSave").addEventListener("click", () => {
   if (aset) {
     tx.asetId = aset.id;
     tx.asetNama = aset.nama;
-    tx.jumlahAset = jumlah;
-    tx.hargaAset = harga;
-    if (sheetJenis === "setor") {
-      if (!aset.kas) {
-        if (aset.hargaRata > 0 && aset.jumlah > 0) {
-          aset.hargaRata = (aset.hargaRata * aset.jumlah + harga * jumlah) / (aset.jumlah + jumlah);
-        } else if (aset.jumlah === 0 && aset.hargaRata === null && pilihan === "__new__") {
-          aset.hargaRata = harga;
-        }
-      }
-      aset.jumlah += jumlah;
-    } else {
-      aset.jumlah = Math.max(0, aset.jumlah - jumlah);
-    }
-    if (!aset.kas) aset.harga = harga;
+    aset.saldo = Math.max(0, aset.saldo + (sheetJenis === "setor" ? nominal : -nominal));
   }
   state.transaksi.push(tx);
   if ((state.aset || []).length) {
@@ -1240,42 +1303,29 @@ $("txSave").addEventListener("click", () => {
 function refreshSwapUi() {
   const asal = findAsset($("swapAsal").value);
   const tujuan = findAsset($("swapTujuan").value);
-  if (asal) {
-    $("swapHargaAsal").value = asal.kas ? 1 : asal.harga;
-    $("swapHargaAsal").disabled = !!asal.kas;
-    $("swapJumlahAsal").disabled = !!asal.kas;
-  }
-  if (tujuan) {
-    $("swapHargaTujuan").value = tujuan.kas ? 1 : tujuan.harga;
-    $("swapHargaTujuan").disabled = !!tujuan.kas;
-    $("swapJumlahTujuan").disabled = !!tujuan.kas;
-  }
-  syncSwapJumlah();
+  const nominal = parseRpInput($("swapNominal").value);
+  $("swapSaldoHint").textContent = asal && tujuan
+    ? "Saldo " + asal.nama + " " + fmtRp(asal.saldo) + " → " +
+      fmtRp(asal.saldo - (isFinite(nominal) ? nominal : 0)) +
+      " · Saldo " + tujuan.nama + " " + fmtRp(tujuan.saldo) + " → " +
+      fmtRp(tujuan.saldo + (isFinite(nominal) ? nominal : 0)) + ". Total portofolio tetap."
+    : "";
 }
-function syncSwapJumlah() {
-  const nominal = parseFloat($("swapNominal").value);
-  const ha = parseFloat($("swapHargaAsal").value);
-  const ht = parseFloat($("swapHargaTujuan").value);
-  if (isFinite(nominal) && isFinite(ha) && ha > 0) $("swapJumlahAsal").value = Number((nominal / ha).toFixed(8));
-  if (isFinite(nominal) && isFinite(ht) && ht > 0) $("swapJumlahTujuan").value = Number((nominal / ht).toFixed(8));
-}
+const updateSwapNominalPreview = wireMoneyInput("swapNominal", "swapNominalPreview");
 function openSwapSheet() {
   if ((state.aset || []).length < 2) {
     toast("Tambahkan minimal 2 aset dulu di halaman Aset");
     showPage("aset");
     return;
   }
-  const opts = (state.aset || []).map((a) =>
-    '<option value="' + esc(a.id) + '">' + esc(a.nama) + " — " + fmtQty(a.jumlah) +
-    (a.kas ? " Rupiah" : " unit") + " · " + fmtRp(assetValue(a)) + "</option>").join("");
+  const opts = assetOptionsHtml(false).replace('<option value="__new__">+ Aset baru…</option>', "");
   $("swapAsal").innerHTML = opts;
   $("swapTujuan").innerHTML = opts;
   $("swapAsal").value = state.aset[0].id;
   $("swapTujuan").value = state.aset[1].id;
   $("swapTanggal").value = todayIso();
   $("swapNominal").value = "";
-  $("swapJumlahAsal").value = "";
-  $("swapJumlahTujuan").value = "";
+  updateSwapNominalPreview();
   $("swapCatatan").value = "";
   $("swapError").classList.remove("show");
   refreshSwapUi();
@@ -1288,19 +1338,13 @@ $("swapCancel").addEventListener("click", closeSwapSheet);
 $("swapSheet").addEventListener("click", (e) => { if (e.target === $("swapSheet")) closeSwapSheet(); });
 $("swapAsal").addEventListener("change", refreshSwapUi);
 $("swapTujuan").addEventListener("change", refreshSwapUi);
-$("swapNominal").addEventListener("input", syncSwapJumlah);
-$("swapHargaAsal").addEventListener("input", syncSwapJumlah);
-$("swapHargaTujuan").addEventListener("input", syncSwapJumlah);
+$("swapNominal").addEventListener("input", refreshSwapUi);
 
 $("swapSave").addEventListener("click", () => {
   const asal = findAsset($("swapAsal").value);
   const tujuan = findAsset($("swapTujuan").value);
   const tanggal = $("swapTanggal").value;
-  const nominal = parseFloat($("swapNominal").value);
-  const hargaAsal = asal && asal.kas ? 1 : parseFloat($("swapHargaAsal").value);
-  const hargaTujuan = tujuan && tujuan.kas ? 1 : parseFloat($("swapHargaTujuan").value);
-  const jumlahAsal = parseFloat($("swapJumlahAsal").value);
-  const jumlahTujuan = parseFloat($("swapJumlahTujuan").value);
+  const nominal = parseRpInput($("swapNominal").value);
   const catatan = $("swapCatatan").value.trim();
   const err = (msg) => { const el = $("swapError"); el.textContent = msg; el.classList.add("show"); };
 
@@ -1308,25 +1352,17 @@ $("swapSave").addEventListener("click", () => {
   if (asal.id === tujuan.id) return err("Aset asal dan tujuan tidak boleh sama.");
   if (!tanggal) return err("Isi tanggal tukarnya dulu ya.");
   if (!isFinite(nominal) || nominal <= 0) return err("Nominal yang ditukar harus lebih dari Rp0.");
-  if (!isFinite(hargaAsal) || hargaAsal <= 0 || !isFinite(hargaTujuan) || hargaTujuan <= 0)
-    return err("Harga kedua aset harus lebih dari Rp0.");
-  if (!isFinite(jumlahAsal) || jumlahAsal <= 0 || !isFinite(jumlahTujuan) || jumlahTujuan <= 0)
-    return err("Jumlah kedua aset harus lebih dari 0.");
-  if (jumlahAsal > asal.jumlah + 1e-12)
-    return err("Jumlah " + asal.nama + " yang ditukar (" + fmtQty(jumlahAsal) + ") lebih besar dari yang kamu punya (" + fmtQty(asal.jumlah) + ").");
+  if (nominal > asal.saldo + 1e-9)
+    return err("Nominal tukar (" + fmtRp(nominal) + ") lebih besar dari saldo " + asal.nama +
+      " (" + fmtRp(asal.saldo) + "). Kurangi nominalnya atau pilih aset asal lain.");
 
-  asal.jumlah = Math.max(0, asal.jumlah - jumlahAsal);
-  if (!asal.kas) asal.harga = hargaAsal;
-  if (!tujuan.kas && tujuan.hargaRata > 0 && tujuan.jumlah > 0) {
-    tujuan.hargaRata = (tujuan.hargaRata * tujuan.jumlah + hargaTujuan * jumlahTujuan) / (tujuan.jumlah + jumlahTujuan);
-  }
-  tujuan.jumlah += jumlahTujuan;
-  if (!tujuan.kas) tujuan.harga = hargaTujuan;
+  asal.saldo = Math.max(0, asal.saldo - nominal);
+  tujuan.saldo += nominal;
 
   state.tukar.push({
     id: newId("tukar"), tanggal,
-    asalId: asal.id, asalNama: asal.nama, jumlahAsal, hargaAsal,
-    tujuanId: tujuan.id, tujuanNama: tujuan.nama, jumlahTujuan, hargaTujuan,
+    asalId: asal.id, asalNama: asal.nama,
+    tujuanId: tujuan.id, tujuanNama: tujuan.nama,
     nominal, catatan
   });
   state.nilaiSaatIni = totalAset();
@@ -1339,7 +1375,7 @@ $("swapSave").addEventListener("click", () => {
 
 /* ---------- Statistik: nilai saat ini ---------- */
 function onStatInput() {
-  const nilai = parseFloat($("inputNilaiSaatIni").value);
+  const nilai = parseRpInput($("inputNilaiSaatIni").value);
   const tanggal = $("inputTanggalPenilaian").value;
   const errEl = $("statError");
   if (!isFinite(nilai) || nilai < 0 || !tanggal) {
@@ -1359,6 +1395,7 @@ function onStatInput() {
   saveState();
   render();
 }
+wireMoneyInput("inputNilaiSaatIni", null);
 $("inputNilaiSaatIni").addEventListener("change", onStatInput);
 $("inputTanggalPenilaian").addEventListener("change", onStatInput);
 
@@ -1405,9 +1442,10 @@ function clearAllData() {
   state.nilaiSaatIni = 0;
   state.tanggalPenilaian = new Date().toISOString().slice(0, 10);
   state.contoh = false;
+  selectedAsetId = null;
   saveState();
   render();
-  toast("Data dikosongkan. Silakan catat setoran pertamamu.");
+  toast("Data dikosongkan. Tambahkan asetmu di halaman Aset untuk mulai.");
 }
 $("clearBtn").addEventListener("click", () =>
   askConfirm("Kosongkan semua data?",
@@ -1436,33 +1474,25 @@ $("exportBtn").addEventListener("click", () => {
   const r = computeAll();
   const txRows = [
     [{ v: "Tanggal" }, { v: "Jenis" }, { v: "Nominal (Rp)" }, { v: "Nilai sebelum transaksi (Rp)" },
-     { v: "Aset" }, { v: "Jumlah aset" }, { v: "Harga per unit (Rp)" }, { v: "Catatan" }]
+     { v: "Aset" }, { v: "Catatan" }]
   ].concat(r.tx.map((t) => [
     { v: t.tanggal }, { v: t.jenis === "setor" ? "Setor" : "Tarik" },
     { v: t.nominal, t: "Number" }, { v: t.nilaiSebelum, t: "Number" },
     { v: t.asetNama || "" },
-    { v: t.jumlahAset ?? null, t: "Number" },
-    { v: t.hargaAset ?? null, t: "Number" },
     { v: t.catatan || "" }
   ]));
   const total = totalAset();
   const assetRows = [
-    [{ v: "Nama aset" }, { v: "Jumlah" }, { v: "Harga sekarang (Rp)" }, { v: "Nilai (Rp)" },
-     { v: "Alokasi (desimal)" }, { v: "Harga rata-rata beli (Rp)" }]
+    [{ v: "Nama aset" }, { v: "Saldo (Rp)" }, { v: "Alokasi (desimal)" }]
   ].concat((state.aset || []).map((a) => [
     { v: a.nama },
-    { v: a.jumlah, t: "Number" },
-    { v: a.kas ? 1 : a.harga, t: "Number" },
-    { v: assetValue(a), t: "Number" },
-    { v: total > 0 ? assetValue(a) / total : 0, t: "Number" },
-    { v: a.hargaRata ?? null, t: "Number" }
-  ])).concat([[{ v: "Total aset" }, { v: null }, { v: null }, { v: total, t: "Number" }]]);
+    { v: a.saldo, t: "Number" },
+    { v: total > 0 ? a.saldo / total : 0, t: "Number" }
+  ])).concat([[{ v: "Total aset" }, { v: total, t: "Number" }]]);
   const swapRows = [
-    [{ v: "Tanggal" }, { v: "Dari aset" }, { v: "Jumlah asal" }, { v: "Harga asal (Rp)" },
-     { v: "Ke aset" }, { v: "Jumlah tujuan" }, { v: "Harga tujuan (Rp)" }, { v: "Nominal (Rp)" }, { v: "Catatan" }]
+    [{ v: "Tanggal" }, { v: "Dari aset" }, { v: "Ke aset" }, { v: "Nominal (Rp)" }, { v: "Catatan" }]
   ].concat((state.tukar || []).map((s) => [
-    { v: s.tanggal }, { v: s.asalNama }, { v: s.jumlahAsal, t: "Number" }, { v: s.hargaAsal, t: "Number" },
-    { v: s.tujuanNama }, { v: s.jumlahTujuan, t: "Number" }, { v: s.hargaTujuan, t: "Number" },
+    { v: s.tanggal }, { v: s.asalNama }, { v: s.tujuanNama },
     { v: s.nominal, t: "Number" }, { v: s.catatan || "" }
   ]));
   const sumRows = [
