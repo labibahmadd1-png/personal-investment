@@ -1,5 +1,5 @@
 /* Service worker Personal Investment — cache-first app shell. */
-const CACHE_NAME = "personal-investment-v2";
+const CACHE_NAME = "personal-investment-v3";
 const APP_SHELL = [
   "./",
   "./index.html",

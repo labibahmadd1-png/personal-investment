@@ -25,18 +25,23 @@ utama HP dan dipakai seperti aplikasi biasa, termasuk saat offline.
 1. Pertama kali dibuka, aplikasi berisi **data contoh** supaya kamu bisa
    melihat hasilnya. Hapus lewat **Pengaturan → Kosongkan data** sebelum
    memasukkan data aslimu.
-2. Isi halaman **Aset** dengan asetmu apa adanya hari ini (termasuk
-   Kas Rupiah), tidak peduli dulu belinya berapa. Totalnya menjadi nilai
-   portofolio dan titik awal pencatatanmu — aset tidak perlu dijual.
-   Harga rata-rata beli boleh diisi bila tahu, untuk melihat untung/rugi
-   per aset; bila tidak tahu, kosongkan saja.
-3. **Setor** = uang masuk dari bank: pilih aset tujuannya, isi nominal dan
+2. Tambahkan semua asetmu di halaman **Aset** apa adanya hari ini
+   (termasuk Kas Rupiah), tidak peduli dulu belinya berapa — aset tidak
+   perlu dijual dan riwayat lama tidak diperlukan. Harga rata-rata beli
+   boleh diisi bila tahu, untuk melihat untung/rugi per aset; bila tidak
+   tahu, kosongkan saja.
+3. Tekan tombol **Jadikan total ini saldo awal hari ini** di halaman
+   Aset. Total asetmu menjadi titik mulai pencatatan (bukan setoran
+   sungguhan), keuntungan mulai dari Rp0, dan pertumbuhan berikutnya
+   terhitung dari sana. Bila kamu sudah pernah mencatat saldo
+   awal/transaksi, tombol ini tidak muncul dan tidak perlu dicatat lagi.
+4. Setelah itu baru catat **Setor** = uang masuk dari bank: pilih aset tujuannya, isi nominal dan
    harga beli, jumlah aset itu bertambah otomatis. **Tarik** = uang keluar
    ke bank: pilih aset sumbernya, jumlahnya berkurang otomatis. Nilai
    portofolio sebelum transaksi terisi otomatis dari total aset.
-4. **Tukar** = pindah antar-aset di dalam portofolio (misalnya Kas → BTC).
+5. **Tukar** = pindah antar-aset di dalam portofolio (misalnya Kas → BTC).
    Ini bukan setor/tarik dan tidak memengaruhi XIRR/TWR.
-5. Perbarui harga aset di halaman **Aset** setiap kali nilainya berubah;
+6. Perbarui harga aset di halaman **Aset** setiap kali nilainya berubah;
    total portofolio, XIRR, dan TWR ikut terhitung ulang. Bila halaman Aset
    masih kosong, nilai portofolio tetap bisa diisi manual di **Statistik**.
 

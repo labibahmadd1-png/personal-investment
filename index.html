@@ -117,6 +117,10 @@
   .alloc{height:9px;border-radius:999px;background:var(--card-2);overflow:hidden;margin-top:10px}
   .alloc i{display:block;height:100%;border-radius:999px}
   .asset-tools{display:flex;gap:8px;margin-top:10px}
+  .baseline-box{background:var(--card-2);border:1px dashed var(--accent);border-radius:18px;
+    padding:16px;margin:14px 0 4px}
+  .baseline-box b{display:block;font-size:15px;margin-bottom:4px}
+  .baseline-box p{color:var(--muted);font-size:13px;line-height:1.55;margin:0 0 12px}
   .mini-btn{border:1px solid var(--line);background:var(--card-2);color:var(--text);
     border-radius:999px;padding:7px 13px;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
   .mini-btn.danger{color:var(--red)}
@@ -288,10 +292,12 @@
     </section>
     <section class="card">
       <h2>Aset saya</h2>
-      <p class="hint">Catat isi portofoliomu apa adanya hari ini — tidak peduli dulu belinya berapa.
-        Total aset sebaiknya sama dengan saldo awal yang sudah kamu catat; bila berbeda,
-        total aset inilah yang dipakai sebagai nilai portofolio sekarang.
-        Mengubah harga/jumlah aset tidak membuat transaksi setor/tarik.</p>
+      <p class="hint" id="assetHint">Catat isi portofoliomu apa adanya hari ini — tidak peduli dulu belinya berapa.</p>
+      <div class="baseline-box hidden" id="baselineBox">
+        <b>Satu langkah lagi: jadikan ini saldo awal</b>
+        <p id="baselineText"></p>
+        <button class="btn btn-primary" id="baselineBtn" type="button">Jadikan total ini saldo awal hari ini</button>
+      </div>
       <div id="assetList"></div>
       <div class="btn-row" style="margin-top:14px">
         <button class="btn btn-ghost" id="addKasBtn" type="button">+ Kas Rupiah</button>
@@ -409,8 +415,9 @@
       <h2 style="color:var(--text)">Cara pakai singkat</h2>
       <ol>
         <li>Hapus data contoh lewat tombol <b>Kosongkan semua data</b> di atas.</li>
-        <li>Isi halaman <b>Aset</b> dengan asetmu apa adanya hari ini (termasuk Kas Rupiah). Totalnya menjadi nilai portofolio dan titik awal pencatatanmu.</li>
-        <li><b>Setor</b> = uang masuk dari bank: pilih aset tujuannya, jumlah aset itu bertambah otomatis. <b>Tarik</b> = uang keluar ke bank: pilih aset sumbernya, jumlahnya berkurang otomatis.</li>
+        <li>Tambahkan semua asetmu di halaman <b>Aset</b> apa adanya hari ini, termasuk <b>Kas Rupiah</b> — aset tidak perlu dijual dan riwayat lama tidak diperlukan.</li>
+        <li>Tekan tombol <b>Jadikan total ini saldo awal hari ini</b> di halaman Aset. Itu titik mulai pencatatanmu (bukan setoran sungguhan), keuntungan mulai dari Rp0. Bila kamu sudah pernah mencatat saldo awal/transaksi, tombol ini tidak muncul dan tidak perlu dicatat lagi.</li>
+        <li>Setelah itu baru catat <b>Setor</b> = uang masuk dari bank: pilih aset tujuannya, jumlah aset itu bertambah otomatis. <b>Tarik</b> = uang keluar ke bank: pilih aset sumbernya, jumlahnya berkurang otomatis.</li>
         <li><b>Tukar</b> = pindah antar-aset di dalam portofolio, misalnya Kas → BTC. Ini tidak memengaruhi XIRR/TWR.</li>
         <li>Perbarui harga aset di halaman <b>Aset</b> setiap kali nilainya berubah; total portofolio, XIRR, dan TWR ikut terhitung ulang.</li>
         <li>Lihat hasilmu: <b>XIRR</b> untuk keuntungan uangmu, <b>TWR</b> untuk kinerja portofoliomu.</li>
@@ -695,12 +702,17 @@ function computeTwr(tx) {
   return { periods, cumulative, annualized, days };
 }
 
+const needsBaseline = () =>
+  (state.aset || []).length > 0 && totalAset() > 0 && state.transaksi.length === 0;
+
 function computeAll() {
   const tx = sortedTx();
   const totalSetor = tx.filter((t) => t.jenis === "setor").reduce((s, t) => s + t.nominal, 0);
   const totalTarik = tx.filter((t) => t.jenis === "tarik").reduce((s, t) => s + t.nominal, 0);
-  const gain = state.nilaiSaatIni + totalTarik - totalSetor;
-  return { tx, totalSetor, totalTarik, gain, xirr: computeXirr(tx), twr: computeTwr(tx) };
+  // Aset sudah diisi tetapi saldo awal belum dicatat: total aset BUKAN keuntungan.
+  const baselinePending = needsBaseline();
+  const gain = baselinePending ? 0 : state.nilaiSaatIni + totalTarik - totalSetor;
+  return { tx, totalSetor, totalTarik, gain, baselinePending, xirr: computeXirr(tx), twr: computeTwr(tx) };
 }
 
 /* ---------- Render ---------- */
@@ -754,8 +766,8 @@ function swapRowHtml(s, withDelete) {
 function assetListHtml() {
   const list = state.aset || [];
   if (!list.length) {
-    return '<div class="empty">Belum ada aset.<br>Tambahkan asetmu apa adanya hari ini, misalnya BTC, ETH, dan Kas Rupiah.<br>' +
-      "Totalnya akan menjadi nilai portofolio saat ini.</div>";
+    return '<div class="empty">Belum ada aset.<br>Tambahkan semua asetmu apa adanya hari ini, misalnya BTC, ETH, dan Kas Rupiah.<br>' +
+      "Setelah semua masuk, tekan tombol saldo awal yang muncul di atas.</div>";
   }
   const total = totalAset();
   return [...list].sort((a, b) => assetValue(b) - assetValue(a)).map((a, i) => {
@@ -801,8 +813,10 @@ function render() {
   $("heroValue").textContent = fmtRp(state.nilaiSaatIni);
   $("heroDate").textContent = "Per " + fmtDate(state.tanggalPenilaian);
   const gainEl = $("heroGain");
-  gainEl.textContent = "Keuntungan bersih " + (r.gain < 0 ? "−" : "+") + fmtRp(Math.abs(r.gain));
-  gainEl.classList.toggle("neg", r.gain < 0);
+  gainEl.textContent = r.baselinePending
+    ? "Keuntungan bersih — · tekan saldo awal di halaman Aset"
+    : "Keuntungan bersih " + (r.gain < 0 ? "−" : "+") + fmtRp(Math.abs(r.gain));
+  gainEl.classList.toggle("neg", !r.baselinePending && r.gain < 0);
   $("homeChart").innerHTML = chartHtml(r.twr.periods);
   $("sumSetor").textContent = fmtRp(r.totalSetor);
   $("sumTarik").textContent = fmtRp(r.totalTarik);
@@ -815,13 +829,27 @@ function render() {
   const recent = combined.slice(0, 3);
   $("recentTx").innerHTML = recent.length
     ? recent.map((e) => e.kind === "tx" ? txRowHtml(e.item, false) : swapRowHtml(e.item, false)).join("")
-    : '<div class="empty">Belum ada transaksi.<br>Tekan tombol Setor untuk mulai mencatat.</div>';
+    : '<div class="empty">Belum ada transaksi.<br>' + (r.baselinePending
+        ? "Tekan tombol saldo awal di halaman Aset untuk mulai menghitung dari hari ini."
+        : "Tekan tombol Setor untuk mulai mencatat.") + "</div>";
 
   // Aset
   $("assetTotal").textContent = fmtRp(totalAset());
   $("assetTotalSub").textContent = (state.aset || []).length
     ? "Total ini menjadi nilai portofolio saat ini di Home dan Statistik."
     : "Isi asetmu, totalnya menjadi nilai portofolio saat ini.";
+  $("assetHint").textContent = r.baselinePending
+    ? "Asetmu sudah tercatat. Tekan tombol saldo awal di bawah ini agar keuntungan mulai dihitung dari hari ini — aset tidak perlu dijual dan riwayat lama tidak diperlukan."
+    : state.transaksi.length
+      ? "Catat isi portofoliomu apa adanya. Total aset menjadi nilai portofolio sekarang; saldo awal/transaksi sudah tercatat, jadi tidak perlu mencatat saldo awal lagi. Mengubah harga/jumlah aset tidak membuat transaksi setor/tarik."
+      : "Mulai dari sini: kosongkan data contoh, tambahkan semua asetmu termasuk Kas Rupiah, lalu tekan tombol saldo awal yang muncul. Setelah itu baru catat setor/tarik sungguhan.";
+  $("baselineBox").classList.toggle("hidden", !r.baselinePending);
+  if (r.baselinePending) {
+    $("baselineText").textContent =
+      "Total asetmu sekarang " + fmtRp(totalAset()) + ". Jadikan angka ini titik mulai pencatatan hari ini: " +
+      "keuntungan mulai dari Rp0 dan pertumbuhan berikutnya terhitung dari sini. Ini bukan setoran sungguhan, " +
+      "jumlah asetmu tidak berubah, dan aset tidak perlu dijual.";
+  }
   $("assetList").innerHTML = assetListHtml();
   document.querySelectorAll("[data-edit-asset]").forEach((btn) =>
     btn.addEventListener("click", () => openAssetSheet(btn.dataset.editAsset)));
@@ -902,16 +930,18 @@ function render() {
   $("statNilaiHint").textContent = punyaAset
     ? "Nilai ini berasal dari total halaman Aset (" + fmtRp(totalAset()) + "), jadi tidak diisi manual agar tidak dobel. Perbarui harga/jumlah aset di halaman Aset."
     : "Perbarui dua kolom ini setiap kali nilai investasimu berubah, supaya XIRR dan TWR tetap akurat. Bila halaman Aset diisi, nilai ini otomatis mengikuti total aset.";
-  $("statPeriode").textContent = r.tx.length
-    ? "Periode " + fmtDate(r.tx[0].tanggal) + " – " + fmtDate(state.tanggalPenilaian) +
-      (r.twr.days ? " (" + r.twr.days.toLocaleString("id-ID") + " hari)" : "")
-    : "Belum ada transaksi. Tambahkan setoran pertamamu di Home.";
+  $("statPeriode").textContent = r.baselinePending
+    ? "Saldo awal belum dicatat. Tekan tombol “Jadikan total ini saldo awal hari ini” di halaman Aset agar XIRR/TWR mulai terhitung."
+    : r.tx.length
+      ? "Periode " + fmtDate(r.tx[0].tanggal) + " – " + fmtDate(state.tanggalPenilaian) +
+        (r.twr.days ? " (" + r.twr.days.toLocaleString("id-ID") + " hari)" : "")
+      : "Belum ada transaksi. Tambahkan aset lalu jadikan saldo awal, atau catat setoran pertamamu di Home.";
   setPct($("statXirr"), r.xirr);
   setPct($("statTwr"), r.twr.annualized);
   setPct($("statTwrCum"), r.twr.cumulative);
-  $("statGain").textContent = (r.gain < 0 ? "−" : "") + fmtRp(Math.abs(r.gain));
-  $("statGain").classList.toggle("pos", r.gain > 0);
-  $("statGain").classList.toggle("neg", r.gain < 0);
+  $("statGain").textContent = r.baselinePending ? "—" : (r.gain < 0 ? "−" : "") + fmtRp(Math.abs(r.gain));
+  $("statGain").classList.toggle("pos", !r.baselinePending && r.gain > 0);
+  $("statGain").classList.toggle("neg", !r.baselinePending && r.gain < 0);
   $("statSetor").textContent = fmtRp(r.totalSetor);
   $("statTarik").textContent = fmtRp(r.totalTarik);
   $("statChart").innerHTML = chartHtml(r.twr.periods);
@@ -988,6 +1018,31 @@ $("assetKas").addEventListener("change", refreshAssetKasUi);
 $("assetCancel").addEventListener("click", closeAssetSheet);
 $("assetSheet").addEventListener("click", (e) => { if (e.target === $("assetSheet")) closeAssetSheet(); });
 $("goAssetBtn").addEventListener("click", () => showPage("aset"));
+
+$("baselineBtn").addEventListener("click", () => {
+  if (!needsBaseline()) { render(); return; }
+  const total = totalAset();
+  askConfirm("Jadikan saldo awal hari ini?",
+    "Total asetmu " + fmtRp(total) + " akan dicatat sebagai saldo awal per " + fmtDate(todayIso()) +
+    ". Ini titik mulai pencatatan, bukan setoran sungguhan: jumlah asetmu tidak berubah, aset tidak dijual, " +
+    "dan keuntungan mulai dihitung dari Rp0. Riwayat lama tidak ikut terhitung.",
+    () => {
+      if (!needsBaseline()) { render(); return; }
+      const nominal = totalAset();
+      state.transaksi.push({
+        id: newId("tx"), tanggal: todayIso(), jenis: "setor",
+        nominal, nilaiSebelum: 0, catatan: "Saldo awal"
+      });
+      state.nilaiSaatIni = nominal;
+      state.tanggalPenilaian = todayIso();
+      state.contoh = false;
+      saveState();
+      render();
+      toast("Saldo awal " + fmtRp(nominal) + " tercatat. Keuntungan mulai dari Rp0.");
+    });
+  $("confirmOk").textContent = "Ya, jadikan saldo awal";
+  $("confirmOk").className = "btn btn-primary";
+});
 
 $("assetSave").addEventListener("click", () => {
   const kas = $("assetKas").checked;
@@ -1310,6 +1365,8 @@ $("inputTanggalPenilaian").addEventListener("change", onStatInput);
 /* ---------- Konfirmasi & toast ---------- */
 function askConfirm(title, text, onOk) {
   $("confirmOk").textContent = "Ya, hapus";
+  $("confirmOk").className = "btn btn-danger";
+  $("confirmOk").style.width = "auto";
   $("confirmTitle").textContent = title;
   $("confirmText").textContent = text;
   confirmCallback = onOk;
