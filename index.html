@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Personal Investment — XIRR &amp; TWR</title>
+<meta name="description" content="Catat setor dan tarik investasi, lalu lihat XIRR dan TWR otomatis. Data tersimpan di perangkatmu.">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
+<meta name="theme-color" id="metaThemeColor" content="#14151a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Investasi">
+<style>
+  :root{
+    --bg:#14151a; --bg-soft:#1b1c22; --card:#202128; --card-2:#26272f;
+    --text:#f4f2ea; --muted:#a7a49b; --line:#32333d;
+    --cream-1:#faf3cd; --cream-2:#eee29e; --on-cream:#2a2817;
+    --pink:#f4b7cd; --mint:#b7e6c9; --yellow:#f7e7a0; --lavender:#c9c5f5;
+    --green:#7fd8a4; --red:#f2a0b5; --accent:#eee29e;
+    --shadow:0 18px 40px rgba(0,0,0,.35);
+    --radius:24px;
+  }
+  [data-theme="light"]{
+    --bg:#f6f2e4; --bg-soft:#efe9d6; --card:#fffdf4; --card-2:#f3edd9;
+    --text:#26241a; --muted:#7a7663; --line:#e3dcc4;
+    --green:#1e8a4c; --red:#c2436b; --accent:#8a7a1e;
+    --shadow:0 18px 40px rgba(120,105,40,.18);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--text);
+    font-variant-numeric:tabular-nums;
+    min-height:100dvh;
+  }
+  .app{max-width:560px;margin:0 auto;padding:20px 16px 110px}
+  @media (min-width:900px){ .app{max-width:720px;padding-top:36px} }
+
+  header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:4px 2px 18px}
+  header.top h1{font-size:22px;margin:0;letter-spacing:-.02em}
+  header.top p{margin:2px 0 0;color:var(--muted);font-size:13px}
+  .avatar{width:44px;height:44px;border-radius:50%;flex:none;
+    background:linear-gradient(145deg,var(--cream-1),var(--cream-2));
+    display:grid;place-items:center;font-weight:800;color:var(--on-cream);font-size:18px}
+
+  .banner{display:none;gap:10px;align-items:center;justify-content:space-between;
+    background:var(--card-2);border:1px dashed var(--line);border-radius:18px;
+    padding:12px 14px;margin-bottom:14px;font-size:13px;color:var(--muted)}
+  .banner.show{display:flex}
+  .banner b{color:var(--text)}
+  .banner button{flex:none}
+
+  .hero{
+    background:linear-gradient(150deg,var(--cream-1),var(--cream-2));
+    color:var(--on-cream);border-radius:32px;padding:22px;
+    box-shadow:var(--shadow);margin-bottom:16px;
+  }
+  .hero .label{font-size:13px;opacity:.75;margin:0}
+  .hero .value{font-size:clamp(30px,8vw,42px);font-weight:800;letter-spacing:-.03em;margin:4px 0 2px;word-break:break-word}
+  .hero .sub{font-size:13px;opacity:.8;margin:0}
+  .hero .gain{display:inline-block;margin-top:12px;padding:6px 12px;border-radius:999px;
+    background:rgba(42,40,23,.12);font-weight:700;font-size:13px}
+  .hero .gain.neg{background:rgba(160,40,70,.16)}
+
+  .actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+  .action-btn{border:0;cursor:pointer;border-radius:22px;padding:18px 16px;text-align:left;
+    font:inherit;color:var(--text);background:var(--card);box-shadow:var(--shadow);
+    display:flex;flex-direction:column;gap:8px;min-height:96px}
+  .action-btn .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;
+    font-size:19px;font-weight:800}
+  .action-btn.setor .ic{background:var(--mint);color:#14402a}
+  .action-btn.tarik .ic{background:var(--pink);color:#5c1f36}
+  .action-btn b{font-size:17px}
+  .action-btn span{color:var(--muted);font-size:12px}
+  .action-btn:active{transform:scale(.98)}
+
+  .card{background:var(--card);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+  .card h2{font-size:16px;margin:0 0 4px}
+  .card .hint{color:var(--muted);font-size:13px;margin:0 0 12px;line-height:1.5}
+
+  .chart{display:flex;align-items:flex-end;gap:10px;min-height:150px;padding-top:8px}
+  .bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+  .bar-pct{font-size:12px;font-weight:700;white-space:nowrap}
+  .bar{width:100%;max-width:54px;border-radius:12px 12px 6px 6px;min-height:6px;transition:height .4s ease}
+  .bar-label{font-size:11px;color:var(--muted);text-align:center;line-height:1.3;word-break:break-word}
+  .empty{color:var(--muted);font-size:14px;text-align:center;padding:26px 10px;line-height:1.6}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .stat{background:var(--card-2);border-radius:18px;padding:14px}
+  .stat .k{font-size:12px;color:var(--muted);margin:0 0 4px}
+  .stat .v{font-size:19px;font-weight:800;margin:0;word-break:break-word}
+  .stat .d{font-size:12px;color:var(--muted);margin:4px 0 0;line-height:1.45}
+  .pos{color:var(--green)} .neg{color:var(--red)}
+
+  .tx-row{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line)}
+  .tx-row:last-child{border-bottom:0}
+  .tx-ic{width:40px;height:40px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:17px}
+  .tx-ic.setor{background:var(--mint);color:#14402a}
+  .tx-ic.tarik{background:var(--pink);color:#5c1f36}
+  .tx-main{flex:1;min-width:0}
+  .tx-main b{display:block;font-size:15px}
+  .tx-main span{display:block;color:var(--muted);font-size:12px;margin-top:2px;line-height:1.45;word-break:break-word}
+  .tx-amt{font-weight:800;font-size:15px;white-space:nowrap}
+  .tx-del{border:0;background:transparent;color:var(--muted);cursor:pointer;font-size:18px;
+    width:36px;height:36px;border-radius:50%;flex:none}
+  .tx-del:hover{color:var(--red);background:var(--card-2)}
+
+  .chips{display:flex;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+  .chip{border:1px solid var(--line);background:var(--card-2);color:var(--text);
+    border-radius:999px;padding:9px 16px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+  .chip.active{background:linear-gradient(145deg,var(--cream-1),var(--cream-2));color:var(--on-cream);border-color:transparent}
+
+  .btn{border:0;cursor:pointer;font:inherit;font-weight:700;border-radius:16px;padding:14px 18px;font-size:15px}
+  .btn-primary{background:linear-gradient(145deg,var(--cream-1),var(--cream-2));color:var(--on-cream);width:100%}
+  .btn-ghost{background:var(--card-2);color:var(--text)}
+  .btn-danger{background:rgba(194,67,107,.16);color:var(--red);width:100%}
+  .btn:active{transform:scale(.98)}
+  .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+  label.field{display:block;margin-bottom:14px}
+  label.field span{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  label.field small{display:block;color:var(--muted);font-size:12px;margin-top:6px;line-height:1.5}
+  input[type="date"],input[type="number"],input[type="text"]{
+    width:100%;font:inherit;font-size:16px;color:var(--text);
+    background:var(--card-2);border:1px solid var(--line);border-radius:14px;padding:13px 14px;
+  }
+  input:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .error{display:none;background:rgba(194,67,107,.14);color:var(--red);
+    border-radius:14px;padding:12px 14px;font-size:13px;margin-bottom:14px;line-height:1.5}
+  .error.show{display:block}
+
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:10px 6px;text-align:right;border-bottom:1px solid var(--line);vertical-align:top}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-weight:600}
+  tr:last-child td{border-bottom:0}
+  .table-scroll{overflow-x:auto}
+
+  .page{display:none}
+  .page.active{display:block;animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  nav.bottom{
+    position:fixed;left:50%;transform:translateX(-50%);
+    bottom:calc(12px + env(safe-area-inset-bottom));
+    width:min(528px,calc(100% - 24px));
+    background:color-mix(in srgb,var(--card) 92%,transparent);
+    backdrop-filter:blur(14px);border:1px solid var(--line);
+    border-radius:26px;display:grid;grid-template-columns:repeat(4,1fr);
+    padding:8px;box-shadow:var(--shadow);z-index:40;
+  }
+  @media (min-width:900px){ nav.bottom{width:min(688px,calc(100% - 24px))} }
+  nav.bottom button{border:0;background:transparent;color:var(--muted);font:inherit;
+    font-size:11px;font-weight:600;padding:8px 2px;border-radius:18px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:3px}
+  nav.bottom button .nic{font-size:19px;line-height:1}
+  nav.bottom button.active{background:linear-gradient(145deg,var(--cream-1),var(--cream-2));color:var(--on-cream)}
+
+  .sheet-backdrop{position:fixed;inset:0;background:rgba(8,8,12,.55);z-index:50;
+    display:none;align-items:flex-end;justify-content:center}
+  .sheet-backdrop.show{display:flex}
+  .sheet{background:var(--card);color:var(--text);width:min(560px,100%);
+    border-radius:28px 28px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom));
+    max-height:92dvh;overflow-y:auto;animation:up .28s ease}
+  @media (min-width:700px){
+    .sheet-backdrop{align-items:center;padding:20px}
+    .sheet{border-radius:28px}
+  }
+  @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+  .sheet h2{margin:0 0 4px;font-size:20px}
+  .sheet .hint{color:var(--muted);font-size:13px;margin:0 0 16px;line-height:1.5}
+
+  .toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:104px;z-index:60;
+    background:var(--text);color:var(--bg);font-size:14px;font-weight:600;
+    padding:12px 18px;border-radius:999px;opacity:0;pointer-events:none;transition:.3s;
+    max-width:calc(100% - 32px);text-align:center;box-shadow:var(--shadow)}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  .guide{font-size:14px;line-height:1.65;color:var(--muted)}
+  .guide b{color:var(--text)}
+  .guide ol,.guide ul{margin:8px 0;padding-left:20px}
+  .guide li{margin-bottom:6px}
+  .setting-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:6px 0 14px}
+  .setting-row b{font-size:15px}
+  .setting-row p{margin:3px 0 0;color:var(--muted);font-size:13px;line-height:1.5}
+  .seg{display:flex;background:var(--card-2);border-radius:999px;padding:4px;flex:none}
+  .seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;
+    font-size:13px;padding:8px 14px;border-radius:999px;cursor:pointer}
+  .seg button.active{background:linear-gradient(145deg,var(--cream-1),var(--cream-2));color:var(--on-cream)}
+  .hidden{display:none !important}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>Personal Investment</h1>
+      <p>Catat setor &amp; tarik, lihat XIRR dan TWR otomatis.</p>
+    </div>
+    <div class="avatar" aria-hidden="true">Rp</div>
+  </header>
+
+  <div class="banner" id="sampleBanner">
+    <div><b>Ini data contoh.</b><br>Hapus dulu sebelum memasukkan data aslimu.</div>
+    <button class="btn btn-ghost" id="clearSampleBtn" type="button">Hapus contoh</button>
+  </div>
+
+  <!-- ================= HOME ================= -->
+  <main class="page active" id="page-home">
+    <section class="hero">
+      <p class="label">Nilai portofolio saat ini</p>
+      <p class="value" id="heroValue">Rp0</p>
+      <p class="sub" id="heroDate">Per —</p>
+      <span class="gain" id="heroGain">Keuntungan bersih Rp0</span>
+    </section>
+
+    <div class="actions">
+      <button class="action-btn setor" id="btnSetor" type="button">
+        <span class="ic">+</span><b>Setor</b><span>Tambah dana investasi</span>
+      </button>
+      <button class="action-btn tarik" id="btnTarik" type="button">
+        <span class="ic">−</span><b>Tarik</b><span>Ambil dana investasi</span>
+      </button>
+    </div>
+
+    <section class="card">
+      <h2>Return tiap periode</h2>
+      <p class="hint">Grafik batang dari kinerja portofoliomu sendiri di antara dua transaksi (bukan harga pasar).</p>
+      <div id="homeChart"></div>
+    </section>
+
+    <section class="card">
+      <h2>Ringkasan</h2>
+      <p class="hint">Terhitung otomatis dari semua transaksimu.</p>
+      <div class="grid2">
+        <div class="stat"><p class="k">Total setor</p><p class="v" id="sumSetor">Rp0</p></div>
+        <div class="stat"><p class="k">Total tarik</p><p class="v" id="sumTarik">Rp0</p></div>
+        <div class="stat"><p class="k">XIRR per tahun</p><p class="v" id="sumXirr">—</p><p class="d">Keuntungan uangmu</p></div>
+        <div class="stat"><p class="k">TWR per tahun</p><p class="v" id="sumTwr">—</p><p class="d">Kinerja portofoliomu</p></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Transaksi terakhir</h2>
+      <p class="hint">Tiga catatan paling baru.</p>
+      <div id="recentTx"></div>
+      <button class="btn btn-ghost" id="seeAllTx" type="button" style="width:100%;margin-top:12px">Lihat semua transaksi</button>
+    </section>
+  </main>
+
+  <!-- ================= TRANSAKSI ================= -->
+  <main class="page" id="page-transaksi">
+    <section class="card">
+      <h2>Riwayat transaksi</h2>
+      <p class="hint">Saring berdasarkan jenis, atau hapus transaksi yang salah. Home dan Statistik langsung terhitung ulang.</p>
+      <div class="chips" id="txFilter">
+        <button class="chip active" type="button" data-filter="semua">Semua</button>
+        <button class="chip" type="button" data-filter="setor">Setor</button>
+        <button class="chip" type="button" data-filter="tarik">Tarik</button>
+      </div>
+      <div id="txList"></div>
+    </section>
+  </main>
+
+  <!-- ================= STATISTIK ================= -->
+  <main class="page" id="page-statistik">
+    <section class="card">
+      <h2>Nilai portofolio sekarang</h2>
+      <p class="hint">Perbarui dua kolom ini setiap kali nilai investasimu berubah, supaya XIRR dan TWR tetap akurat.</p>
+      <label class="field"><span>Nilai portofolio saat ini (Rp)</span>
+        <input type="number" id="inputNilaiSaatIni" min="0" step="any" inputmode="decimal">
+      </label>
+      <label class="field"><span>Tanggal penilaian</span>
+        <input type="date" id="inputTanggalPenilaian">
+      </label>
+      <div class="error" id="statError"></div>
+    </section>
+
+    <section class="card">
+      <h2>Hasil investasi</h2>
+      <p class="hint" id="statPeriode">—</p>
+      <div class="grid2">
+        <div class="stat"><p class="k">XIRR per tahun</p><p class="v" id="statXirr">—</p>
+          <p class="d">Keuntungan uangmu, memperhitungkan kapan &amp; berapa kamu setor/tarik.</p></div>
+        <div class="stat"><p class="k">TWR per tahun</p><p class="v" id="statTwr">—</p>
+          <p class="d">Kinerja portofoliomu, tanpa pengaruh besar-kecilnya setoran.</p></div>
+        <div class="stat"><p class="k">TWR kumulatif</p><p class="v" id="statTwrCum">—</p>
+          <p class="d">Total kinerja selama periode, belum disetahunkan.</p></div>
+        <div class="stat"><p class="k">Keuntungan bersih</p><p class="v" id="statGain">Rp0</p>
+          <p class="d">Nilai sekarang + total tarik − total setor.</p></div>
+        <div class="stat"><p class="k">Total setor</p><p class="v" id="statSetor">Rp0</p></div>
+        <div class="stat"><p class="k">Total tarik</p><p class="v" id="statTarik">Rp0</p></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Rincian tiap periode (TWR)</h2>
+      <p class="hint">Periode dipotong setiap ada setor/tarik, lalu hasilnya dirangkai menjadi TWR.</p>
+      <div id="statChart"></div>
+      <div class="table-scroll" id="subTable" style="margin-top:14px"></div>
+    </section>
+
+    <section class="card guide">
+      <h2 style="color:var(--text)">Kenapa XIRR dan TWR bisa berbeda?</h2>
+      <p><b>XIRR</b> menilai hasil uangmu sendiri, jadi ikut dipengaruhi keputusanmu kapan menambah atau menarik dana. Pakai XIRR untuk menilai investasimu.</p>
+      <p><b>TWR</b> menilai kinerja portofolionya saja, seolah-olah tidak ada setor/tarik di tengah jalan. Pakai TWR untuk membandingkan dengan reksa dana, manajer investasi, atau benchmark.</p>
+      <p>Untuk periode kurang dari satu tahun, angka “per tahun” adalah hasil jangka pendek yang disetahunkan — baca dengan hati-hati, jangan dianggap pasti berulang.</p>
+    </section>
+  </main>
+
+  <!-- ================= PENGATURAN ================= -->
+  <main class="page" id="page-pengaturan">
+    <section class="card">
+      <h2>Tampilan</h2>
+      <div class="setting-row">
+        <div><b>Mode terang / gelap</b><p>Pilihanmu tersimpan di perangkat ini.</p></div>
+        <div class="seg" id="themeSeg">
+          <button type="button" data-theme="light">Terang</button>
+          <button type="button" data-theme="dark">Gelap</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Pasang ke layar utama</h2>
+      <p class="hint">Pasang aplikasi ini ke layar utama HP agar bisa dibuka seperti aplikasi biasa, termasuk saat offline.</p>
+      <button class="btn btn-primary" id="installBtn" type="button">Pasang ke Layar Utama</button>
+      <div class="guide hidden" id="installGuide" style="margin-top:14px">
+        <p><b>Android (Chrome):</b></p>
+        <ol>
+          <li>Ketuk menu <b>⋮</b> di kanan atas Chrome.</li>
+          <li>Pilih <b>Tambahkan ke layar utama</b> atau <b>Instal aplikasi</b>.</li>
+          <li>Ketuk <b>Instal/Tambah</b>. Ikon “Investasi” muncul di layar utama.</li>
+        </ol>
+        <p><b>iPhone (Safari):</b></p>
+        <ol>
+          <li>Ketuk tombol <b>Bagikan</b> (kotak dengan panah ke atas).</li>
+          <li>Pilih <b>Tambahkan ke Layar Utama</b>.</li>
+          <li>Ketuk <b>Tambah</b>.</li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Data</h2>
+      <p class="hint">Semua data tersimpan di browser perangkat ini, bukan di server. Export ke Excel secara berkala sebagai cadangan.</p>
+      <button class="btn btn-primary" id="exportBtn" type="button">Export ke Excel</button>
+      <div style="height:10px"></div>
+      <button class="btn btn-danger" id="clearBtn" type="button">Kosongkan semua data</button>
+    </section>
+
+    <section class="card guide">
+      <h2 style="color:var(--text)">Cara pakai singkat</h2>
+      <ol>
+        <li>Hapus data contoh lewat tombol <b>Kosongkan semua data</b> di atas.</li>
+        <li>Setiap menambah/menarik dana, catat lewat tombol <b>Setor</b> atau <b>Tarik</b> di Home. Isi juga nilai portofolio tepat sebelum transaksi agar TWR akurat.</li>
+        <li>Perbarui nilai portofolio saat ini di halaman <b>Statistik</b> setiap kali nilainya berubah.</li>
+        <li>Lihat hasilmu: <b>XIRR</b> untuk keuntungan uangmu, <b>TWR</b> untuk kinerja portofoliomu.</li>
+      </ol>
+    </section>
+  </main>
+</div>
+
+<nav class="bottom" id="bottomNav" aria-label="Navigasi utama">
+  <button type="button" data-page="home" class="active"><span class="nic">⌂</span>Home</button>
+  <button type="button" data-page="transaksi"><span class="nic">⇅</span>Transaksi</button>
+  <button type="button" data-page="statistik"><span class="nic">◔</span>Statistik</button>
+  <button type="button" data-page="pengaturan"><span class="nic">⚙</span>Pengaturan</button>
+</nav>
+
+<!-- Formulir setor/tarik -->
+<div class="sheet-backdrop" id="txSheet">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="txSheetTitle">
+    <h2 id="txSheetTitle">Setor</h2>
+    <p class="hint" id="txSheetHint"></p>
+    <div class="error" id="txError"></div>
+    <label class="field"><span>Tanggal</span>
+      <input type="date" id="txTanggal">
+    </label>
+    <label class="field"><span id="txNominalLabel">Nominal setor (Rp)</span>
+      <input type="number" id="txNominal" min="0" step="any" inputmode="decimal" placeholder="Contoh: 1000000">
+    </label>
+    <label class="field"><span>Nilai portofolio tepat sebelum transaksi (Rp)</span>
+      <input type="number" id="txNilaiSebelum" min="0" step="any" inputmode="decimal" placeholder="Contoh: 12000000">
+      <small>Lihat nilai portofoliomu tepat sebelum setor/tarik ini — angka ini dibutuhkan agar TWR akurat. Untuk setoran pertama, isi 0.</small>
+    </label>
+    <label class="field"><span>Catatan (boleh kosong)</span>
+      <input type="text" id="txCatatan" placeholder="Contoh: gaji bulanan">
+    </label>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="txCancel" type="button">Batal</button>
+      <button class="btn btn-primary" id="txSave" type="button">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<!-- Konfirmasi -->
+<div class="sheet-backdrop" id="confirmSheet">
+  <div class="sheet" role="dialog" aria-modal="true">
+    <h2 id="confirmTitle">Yakin?</h2>
+    <p class="hint" id="confirmText"></p>
+    <div class="btn-row">
+      <button class="btn btn-ghost" id="confirmCancel" type="button">Batal</button>
+      <button class="btn btn-danger" id="confirmOk" type="button" style="width:auto">Ya, hapus</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+const STORAGE_KEY = "personal-investment-v1";
+const PASTELS = ["#f4b7cd", "#b7e6c9", "#f7e7a0", "#c9c5f5"];
+
+const sampleState = () => ({
+  contoh: true,
+  tema: "dark",
+  nilaiSaatIni: 22000000,
+  tanggalPenilaian: "2025-01-01",
+  transaksi: [
+    { id: "contoh-1", tanggal: "2024-01-01", jenis: "setor", nominal: 10000000, nilaiSebelum: 0, catatan: "Data contoh" },
+    { id: "contoh-2", tanggal: "2024-07-01", jenis: "setor", nominal: 10000000, nilaiSebelum: 12000000, catatan: "Data contoh" }
+  ]
+});
+
+let state = loadState();
+let txFilter = "semua";
+let sheetJenis = "setor";
+let confirmCallback = null;
+let deferredInstallPrompt = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) {
+      const s = sampleState();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+      return s;
+    }
+    const parsed = JSON.parse(raw);
+    if (!parsed || !Array.isArray(parsed.transaksi)) return sampleState();
+    return Object.assign(sampleState(), parsed, { contoh: !!parsed.contoh });
+  } catch (e) {
+    return sampleState();
+  }
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) { /* abaikan */ }
+}
+
+/* ---------- Format ---------- */
+const rpFmt = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
+const fmtRp = (n) => rpFmt.format(Math.round(n || 0));
+const fmtPct = (r) => {
+  if (r === null || r === undefined || !isFinite(r)) return "—";
+  const sign = r > 0 ? "+" : "";
+  return sign + (r * 100).toLocaleString("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + "%";
+};
+const fmtDate = (iso) => {
+  if (!iso) return "—";
+  const d = new Date(iso + "T00:00:00");
+  if (isNaN(d)) return iso;
+  return d.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
+};
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const parseDate = (iso) => new Date(iso + "T00:00:00").getTime();
+const DAY = 86400000;
+
+/* ---------- Perhitungan ---------- */
+function sortedTx() {
+  return [...state.transaksi].sort((a, b) =>
+    a.tanggal < b.tanggal ? -1 : a.tanggal > b.tanggal ? 1 : 0);
+}
+
+function computeXirr(tx) {
+  if (!tx.length) return null;
+  const flows = tx.map((t) => ({
+    t: parseDate(t.tanggal),
+    cf: t.jenis === "setor" ? -t.nominal : t.nominal
+  }));
+  flows.push({ t: parseDate(state.tanggalPenilaian), cf: state.nilaiSaatIni });
+  const t0 = Math.min(...flows.map((f) => f.t));
+  const tEnd = Math.max(...flows.map((f) => f.t));
+  if (!(tEnd > t0)) return null;
+  if (!flows.some((f) => f.cf < 0) || !flows.some((f) => f.cf > 0)) return null;
+  const npv = (r) => flows.reduce((sum, f) => sum + f.cf / Math.pow(1 + r, (f.t - t0) / DAY / 365), 0);
+  let lo = -0.9999, hi = 10;
+  let flo = npv(lo), fhi = npv(hi);
+  let guard = 0;
+  while (flo * fhi > 0 && guard < 60) {
+    hi = hi * 2 + 1;
+    fhi = npv(hi);
+    guard++;
+  }
+  if (!isFinite(flo) || !isFinite(fhi) || flo * fhi > 0) return null;
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    const fm = npv(mid);
+    if (Math.abs(fm) < 1e-7) return mid;
+    if (flo * fm < 0) { hi = mid; fhi = fm; } else { lo = mid; flo = fm; }
+  }
+  return (lo + hi) / 2;
+}
+
+function computeTwr(tx) {
+  if (!tx.length) return { periods: [], cumulative: null, annualized: null, days: 0 };
+  const periods = [];
+  let prevAfter = null, prevDate = null;
+  for (const t of tx) {
+    const after = t.nilaiSebelum + (t.jenis === "setor" ? t.nominal : -t.nominal);
+    if (prevAfter !== null) {
+      if (prevAfter <= 0) return { periods, cumulative: null, annualized: null, days: 0, invalid: true };
+      periods.push({
+        from: prevDate, to: t.tanggal,
+        startValue: prevAfter, endValue: t.nilaiSebelum,
+        ret: t.nilaiSebelum / prevAfter - 1
+      });
+    }
+    prevAfter = after;
+    prevDate = t.tanggal;
+  }
+  if (prevAfter === null || prevAfter <= 0) {
+    return { periods, cumulative: null, annualized: null, days: 0, invalid: true };
+  }
+  periods.push({
+    from: prevDate, to: state.tanggalPenilaian,
+    startValue: prevAfter, endValue: state.nilaiSaatIni,
+    ret: state.nilaiSaatIni / prevAfter - 1
+  });
+  const cumulative = periods.reduce((acc, p) => acc * (1 + p.ret), 1) - 1;
+  const days = Math.round((parseDate(state.tanggalPenilaian) - parseDate(tx[0].tanggal)) / DAY);
+  let annualized = null;
+  if (days > 0 && 1 + cumulative > 0) annualized = Math.pow(1 + cumulative, 365 / days) - 1;
+  return { periods, cumulative, annualized, days };
+}
+
+function computeAll() {
+  const tx = sortedTx();
+  const totalSetor = tx.filter((t) => t.jenis === "setor").reduce((s, t) => s + t.nominal, 0);
+  const totalTarik = tx.filter((t) => t.jenis === "tarik").reduce((s, t) => s + t.nominal, 0);
+  const gain = state.nilaiSaatIni + totalTarik - totalSetor;
+  return { tx, totalSetor, totalTarik, gain, xirr: computeXirr(tx), twr: computeTwr(tx) };
+}
+
+/* ---------- Render ---------- */
+const $ = (id) => document.getElementById(id);
+
+function chartHtml(periods) {
+  if (!periods.length) {
+    return '<div class="empty">Belum ada data periode.<br>Tambahkan transaksi pertamamu lewat tombol Setor.</div>';
+  }
+  const maxAbs = Math.max(...periods.map((p) => Math.abs(p.ret)), 0.01);
+  const bars = periods.map((p, i) => {
+    const h = Math.max(8, Math.round(Math.abs(p.ret) / maxAbs * 104));
+    const color = p.ret < 0 ? "#f2a0b5" : PASTELS[i % PASTELS.length];
+    return '<div class="bar-wrap">' +
+      '<div class="bar-pct ' + (p.ret < 0 ? "neg" : "") + '">' + fmtPct(p.ret) + "</div>" +
+      '<div class="bar" style="height:' + h + "px;background:" + color + '"></div>' +
+      '<div class="bar-label">' + fmtDate(p.from) + "<br>– " + fmtDate(p.to) + "</div></div>";
+  }).join("");
+  return '<div class="chart">' + bars + "</div>";
+}
+
+function txRowHtml(t, withDelete) {
+  const setor = t.jenis === "setor";
+  return '<div class="tx-row">' +
+    '<div class="tx-ic ' + t.jenis + '">' + (setor ? "+" : "−") + "</div>" +
+    '<div class="tx-main"><b>' + (setor ? "Setor" : "Tarik") + "</b><span>" +
+      fmtDate(t.tanggal) + " · Nilai sebelum: " + fmtRp(t.nilaiSebelum) +
+      (t.catatan ? "<br>" + esc(t.catatan) : "") + "</span></div>" +
+    '<div class="tx-amt ' + (setor ? "pos" : "neg") + '">' + (setor ? "+" : "−") + fmtRp(t.nominal) + "</div>" +
+    (withDelete ? '<button class="tx-del" type="button" data-delete="' + esc(t.id) + '" aria-label="Hapus transaksi">🗑</button>' : "") +
+    "</div>";
+}
+
+function setPct(el, value) {
+  el.textContent = fmtPct(value);
+  el.classList.toggle("pos", value !== null && value > 0);
+  el.classList.toggle("neg", value !== null && value < 0);
+}
+
+function render() {
+  const r = computeAll();
+
+  document.documentElement.dataset.theme = state.tema === "light" ? "light" : "dark";
+  $("metaThemeColor").content = state.tema === "light" ? "#f6f2e4" : "#14151a";
+  document.querySelectorAll("#themeSeg button").forEach((b) =>
+    b.classList.toggle("active", b.dataset.theme === state.tema));
+  $("sampleBanner").classList.toggle("show", !!state.contoh);
+
+  // Home
+  $("heroValue").textContent = fmtRp(state.nilaiSaatIni);
+  $("heroDate").textContent = "Per " + fmtDate(state.tanggalPenilaian);
+  const gainEl = $("heroGain");
+  gainEl.textContent = "Keuntungan bersih " + (r.gain < 0 ? "−" : "+") + fmtRp(Math.abs(r.gain));
+  gainEl.classList.toggle("neg", r.gain < 0);
+  $("homeChart").innerHTML = chartHtml(r.twr.periods);
+  $("sumSetor").textContent = fmtRp(r.totalSetor);
+  $("sumTarik").textContent = fmtRp(r.totalTarik);
+  setPct($("sumXirr"), r.xirr);
+  setPct($("sumTwr"), r.twr.annualized);
+  const recent = [...r.tx].reverse().slice(0, 3);
+  $("recentTx").innerHTML = recent.length
+    ? recent.map((t) => txRowHtml(t, false)).join("")
+    : '<div class="empty">Belum ada transaksi.<br>Tekan tombol Setor untuk mulai mencatat.</div>';
+
+  // Transaksi
+  const filtered = [...r.tx].reverse().filter((t) => txFilter === "semua" || t.jenis === txFilter);
+  $("txList").innerHTML = filtered.length
+    ? filtered.map((t) => txRowHtml(t, true)).join("")
+    : '<div class="empty">Tidak ada riwayat ' + (txFilter === "semua" ? "transaksi" : txFilter) + ".</div>";
+  document.querySelectorAll("[data-delete]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const t = state.transaksi.find((x) => x.id === btn.dataset.delete);
+      if (!t) return;
+      askConfirm("Hapus transaksi ini?",
+        (t.jenis === "setor" ? "Setor " : "Tarik ") + fmtRp(t.nominal) + " pada " + fmtDate(t.tanggal) +
+        " akan dihapus dan semua hasil dihitung ulang.",
+        () => {
+          state.transaksi = state.transaksi.filter((x) => x.id !== t.id);
+          saveState(); render(); toast("Transaksi dihapus");
+        });
+    });
+  });
+
+  // Statistik
+  if (document.activeElement !== $("inputNilaiSaatIni")) $("inputNilaiSaatIni").value = state.nilaiSaatIni;
+  if (document.activeElement !== $("inputTanggalPenilaian")) $("inputTanggalPenilaian").value = state.tanggalPenilaian;
+  $("statPeriode").textContent = r.tx.length
+    ? "Periode " + fmtDate(r.tx[0].tanggal) + " – " + fmtDate(state.tanggalPenilaian) +
+      (r.twr.days ? " (" + r.twr.days.toLocaleString("id-ID") + " hari)" : "")
+    : "Belum ada transaksi. Tambahkan setoran pertamamu di Home.";
+  setPct($("statXirr"), r.xirr);
+  setPct($("statTwr"), r.twr.annualized);
+  setPct($("statTwrCum"), r.twr.cumulative);
+  $("statGain").textContent = (r.gain < 0 ? "−" : "") + fmtRp(Math.abs(r.gain));
+  $("statGain").classList.toggle("pos", r.gain > 0);
+  $("statGain").classList.toggle("neg", r.gain < 0);
+  $("statSetor").textContent = fmtRp(r.totalSetor);
+  $("statTarik").textContent = fmtRp(r.totalTarik);
+  $("statChart").innerHTML = chartHtml(r.twr.periods);
+  $("subTable").innerHTML = r.twr.periods.length
+    ? "<table><thead><tr><th>Periode</th><th>Nilai awal</th><th>Nilai akhir</th><th>Return</th></tr></thead><tbody>" +
+      r.twr.periods.map((p) =>
+        "<tr><td>" + fmtDate(p.from) + "<br>– " + fmtDate(p.to) + "</td><td>" + fmtRp(p.startValue) +
+        "</td><td>" + fmtRp(p.endValue) + '</td><td class="' + (p.ret < 0 ? "neg" : "pos") + '"><b>' +
+        fmtPct(p.ret) + "</b></td></tr>").join("") + "</tbody></table>"
+    : "";
+}
+
+/* ---------- Navigasi ---------- */
+function showPage(name) {
+  document.querySelectorAll(".page").forEach((p) => p.classList.toggle("active", p.id === "page-" + name));
+  document.querySelectorAll("#bottomNav button").forEach((b) => b.classList.toggle("active", b.dataset.page === name));
+  window.scrollTo({ top: 0 });
+}
+document.querySelectorAll("#bottomNav button").forEach((b) =>
+  b.addEventListener("click", () => showPage(b.dataset.page)));
+$("seeAllTx").addEventListener("click", () => showPage("transaksi"));
+
+/* ---------- Filter transaksi ---------- */
+document.querySelectorAll("#txFilter .chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    txFilter = chip.dataset.filter;
+    document.querySelectorAll("#txFilter .chip").forEach((c) => c.classList.toggle("active", c === chip));
+    render();
+  });
+});
+
+/* ---------- Formulir setor/tarik ---------- */
+function openTxSheet(jenis) {
+  sheetJenis = jenis;
+  $("txSheetTitle").textContent = jenis === "setor" ? "Setor dana" : "Tarik dana";
+  $("txSheetHint").textContent = jenis === "setor"
+    ? "Catat dana yang kamu tambahkan ke investasi."
+    : "Catat dana yang kamu ambil dari investasi.";
+  $("txNominalLabel").textContent = jenis === "setor" ? "Nominal setor (Rp)" : "Nominal tarik (Rp)";
+  $("txTanggal").value = new Date().toISOString().slice(0, 10);
+  $("txNominal").value = "";
+  $("txNilaiSebelum").value = state.transaksi.length ? state.nilaiSaatIni : 0;
+  $("txCatatan").value = "";
+  $("txError").classList.remove("show");
+  $("txSheet").classList.add("show");
+}
+function closeTxSheet() { $("txSheet").classList.remove("show"); }
+$("btnSetor").addEventListener("click", () => openTxSheet("setor"));
+$("btnTarik").addEventListener("click", () => openTxSheet("tarik"));
+$("txCancel").addEventListener("click", closeTxSheet);
+$("txSheet").addEventListener("click", (e) => { if (e.target === $("txSheet")) closeTxSheet(); });
+
+$("txSave").addEventListener("click", () => {
+  const tanggal = $("txTanggal").value;
+  const nominal = parseFloat($("txNominal").value);
+  const nilaiSebelum = parseFloat($("txNilaiSebelum").value);
+  const catatan = $("txCatatan").value.trim();
+  const err = (msg) => { const el = $("txError"); el.textContent = msg; el.classList.add("show"); };
+
+  if (!tanggal) return err("Isi tanggal transaksinya dulu ya.");
+  if (!isFinite(nominal) || nominal <= 0) return err("Nominal harus lebih dari Rp0.");
+  if (!isFinite(nilaiSebelum) || nilaiSebelum < 0) return err("Nilai portofolio sebelum transaksi tidak boleh kosong atau negatif. Untuk setoran pertama, isi 0.");
+  if (sheetJenis === "tarik" && nominal > nilaiSebelum)
+    return err("Nominal tarik (" + fmtRp(nominal) + ") lebih besar dari nilai portofolio sebelum transaksi (" + fmtRp(nilaiSebelum) + "). Periksa lagi angkanya.");
+
+  state.transaksi.push({
+    id: "tx-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+    tanggal, jenis: sheetJenis, nominal, nilaiSebelum, catatan
+  });
+  if (tanggal >= state.tanggalPenilaian) {
+    state.nilaiSaatIni = nilaiSebelum + (sheetJenis === "setor" ? nominal : -nominal);
+    state.tanggalPenilaian = tanggal;
+  }
+  saveState();
+  closeTxSheet();
+  render();
+  toast(sheetJenis === "setor" ? "Setoran tercatat" : "Penarikan tercatat");
+});
+
+/* ---------- Statistik: nilai saat ini ---------- */
+function onStatInput() {
+  const nilai = parseFloat($("inputNilaiSaatIni").value);
+  const tanggal = $("inputTanggalPenilaian").value;
+  const errEl = $("statError");
+  if (!isFinite(nilai) || nilai < 0 || !tanggal) {
+    errEl.textContent = "Nilai portofolio harus Rp0 atau lebih dan tanggal penilaian harus diisi.";
+    errEl.classList.add("show");
+    return;
+  }
+  const tx = sortedTx();
+  if (tx.length && tanggal < tx[0].tanggal) {
+    errEl.textContent = "Tanggal penilaian tidak boleh sebelum transaksi pertamamu (" + fmtDate(tx[0].tanggal) + ").";
+    errEl.classList.add("show");
+    return;
+  }
+  errEl.classList.remove("show");
+  state.nilaiSaatIni = nilai;
+  state.tanggalPenilaian = tanggal;
+  saveState();
+  render();
+}
+$("inputNilaiSaatIni").addEventListener("change", onStatInput);
+$("inputTanggalPenilaian").addEventListener("change", onStatInput);
+
+/* ---------- Konfirmasi & toast ---------- */
+function askConfirm(title, text, onOk) {
+  $("confirmTitle").textContent = title;
+  $("confirmText").textContent = text;
+  confirmCallback = onOk;
+  $("confirmSheet").classList.add("show");
+}
+$("confirmCancel").addEventListener("click", () => $("confirmSheet").classList.remove("show"));
+$("confirmSheet").addEventListener("click", (e) => { if (e.target === $("confirmSheet")) $("confirmSheet").classList.remove("show"); });
+$("confirmOk").addEventListener("click", () => {
+  $("confirmSheet").classList.remove("show");
+  if (confirmCallback) confirmCallback();
+  confirmCallback = null;
+});
+
+let toastTimer = null;
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+}
+
+/* ---------- Pengaturan ---------- */
+document.querySelectorAll("#themeSeg button").forEach((b) => {
+  b.addEventListener("click", () => {
+    state.tema = b.dataset.theme;
+    saveState();
+    render();
+  });
+});
+
+function clearAllData() {
+  state.transaksi = [];
+  state.nilaiSaatIni = 0;
+  state.tanggalPenilaian = new Date().toISOString().slice(0, 10);
+  state.contoh = false;
+  saveState();
+  render();
+  toast("Data dikosongkan. Silakan catat setoran pertamamu.");
+}
+$("clearBtn").addEventListener("click", () =>
+  askConfirm("Kosongkan semua data?",
+    "Semua transaksi dan nilai portofolio akan dihapus dari perangkat ini. Tindakan ini tidak bisa dibatalkan — export ke Excel dulu bila perlu.",
+    clearAllData));
+$("clearSampleBtn").addEventListener("click", () =>
+  askConfirm("Hapus data contoh?",
+    "Data contoh akan dihapus supaya kamu bisa mulai mencatat data aslimu.",
+    clearAllData));
+
+/* ---------- Export Excel (SpreadsheetML .xls) ---------- */
+function xmlEsc(s) {
+  return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+function cell(value, type) {
+  if (value === null || value === undefined || value === "") return "<Cell/>";
+  if (type === "Number") return '<Cell><Data ss:Type="Number">' + Number(value) + "</Data></Cell>";
+  return '<Cell><Data ss:Type="String">' + xmlEsc(value) + "</Data></Cell>";
+}
+function sheetXml(name, rows) {
+  return '<Worksheet ss:Name="' + xmlEsc(name) + '"><Table>' +
+    rows.map((row) => "<Row>" + row.map((c) => cell(c.v, c.t)).join("") + "</Row>").join("") +
+    "</Table></Worksheet>";
+}
+$("exportBtn").addEventListener("click", () => {
+  const r = computeAll();
+  const txRows = [
+    [{ v: "Tanggal" }, { v: "Jenis" }, { v: "Nominal (Rp)" }, { v: "Nilai sebelum transaksi (Rp)" }, { v: "Catatan" }]
+  ].concat(r.tx.map((t) => [
+    { v: t.tanggal }, { v: t.jenis === "setor" ? "Setor" : "Tarik" },
+    { v: t.nominal, t: "Number" }, { v: t.nilaiSebelum, t: "Number" }, { v: t.catatan || "" }
+  ]));
+  const sumRows = [
+    [{ v: "Ringkasan Personal Investment" }],
+    [{ v: "Nilai portofolio saat ini (Rp)" }, { v: state.nilaiSaatIni, t: "Number" }],
+    [{ v: "Tanggal penilaian" }, { v: state.tanggalPenilaian }],
+    [{ v: "Total setor (Rp)" }, { v: r.totalSetor, t: "Number" }],
+    [{ v: "Total tarik (Rp)" }, { v: r.totalTarik, t: "Number" }],
+    [{ v: "Keuntungan bersih (Rp)" }, { v: r.gain, t: "Number" }],
+    [{ v: "XIRR per tahun" }, { v: r.xirr, t: "Number" }],
+    [{ v: "TWR per tahun" }, { v: r.twr.annualized, t: "Number" }],
+    [{ v: "TWR kumulatif" }, { v: r.twr.cumulative, t: "Number" }],
+    [{ v: "Catatan: XIRR/TWR ditulis sebagai desimal, contoh 0,1341 berarti 13,41%." }]
+  ];
+  const xml = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    '<?mso-application progid="Excel.Sheet"?>\n' +
+    '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" ' +
+    'xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">' +
+    sheetXml("Transaksi", txRows) + sheetXml("Ringkasan", sumRows) + "</Workbook>";
+  const blob = new Blob(["\ufeff" + xml], { type: "application/vnd.ms-excel" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "personal-investment.xls";
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast("File Excel berhasil diunduh");
+});
+
+/* ---------- Pasang ke layar utama (PWA) ---------- */
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+});
+$("installBtn").addEventListener("click", async () => {
+  if (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone) {
+    toast("Aplikasi sudah terpasang di layar utama");
+    return;
+  }
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    const choice = await deferredInstallPrompt.userChoice.catch(() => null);
+    deferredInstallPrompt = null;
+    if (choice && choice.outcome === "accepted") toast("Aplikasi sedang dipasang");
+    else $("installGuide").classList.remove("hidden");
+    return;
+  }
+  $("installGuide").classList.toggle("hidden");
+});
+
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("sw.js").catch(() => { /* tetap bisa dipakai tanpa offline */ });
+  });
+}
+
+render();
+</script>
+</body>
+</html>
