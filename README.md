@@ -7,10 +7,14 @@ utama HP dan dipakai seperti aplikasi biasa, termasuk saat offline.
 
 ## Fitur
 
-- **Home** — nilai portofolio, keuntungan bersih, tombol Setor & Tarik,
+- **Home** — nilai portofolio, keuntungan bersih, tombol Setor, Tarik & Tukar,
   grafik batang return tiap periode, ringkasan, dan transaksi terakhir.
-- **Transaksi** — riwayat setor/tarik dengan filter Semua / Setor / Tarik,
-  dan hapus transaksi.
+- **Aset** — daftar aset (nama, jumlah, harga sekarang, nilai, alokasi %)
+  dengan menu Tambah/Edit/Hapus dan pilihan cepat Kas Rupiah. Total aset
+  menjadi nilai portofolio saat ini di Home dan Statistik.
+- **Transaksi** — riwayat setor/tarik/tukar dengan filter
+  Semua / Setor / Tarik / Tukar, dan hapus transaksi (menghapus transaksi
+  yang terhubung aset membalikkan jumlah asetnya).
 - **Statistik** — XIRR % per tahun, TWR % per tahun dan kumulatif,
   tabel rincian tiap sub-periode, dengan penjelasan bahasa sederhana.
 - **Pengaturan** — mode terang/gelap, export ke Excel, tombol pasang ke
@@ -21,13 +25,20 @@ utama HP dan dipakai seperti aplikasi biasa, termasuk saat offline.
 1. Pertama kali dibuka, aplikasi berisi **data contoh** supaya kamu bisa
    melihat hasilnya. Hapus lewat **Pengaturan → Kosongkan data** sebelum
    memasukkan data aslimu.
-2. Setiap kali menambah atau menarik dana, tekan **Setor** atau **Tarik**
-   di Home, lalu isi tanggal, nominal, dan **nilai portofolio tepat sebelum
-   transaksi itu**. Nilai sebelum transaksi ini penting agar TWR akurat
-   (untuk setoran pertama, isinya 0).
-3. Perbarui **nilai portofolio saat ini** dan tanggal penilaiannya di
-   halaman **Statistik** setiap kali nilai investasimu berubah, supaya
-   XIRR dan TWR tetap akurat.
+2. Isi halaman **Aset** dengan asetmu apa adanya hari ini (termasuk
+   Kas Rupiah), tidak peduli dulu belinya berapa. Totalnya menjadi nilai
+   portofolio dan titik awal pencatatanmu — aset tidak perlu dijual.
+   Harga rata-rata beli boleh diisi bila tahu, untuk melihat untung/rugi
+   per aset; bila tidak tahu, kosongkan saja.
+3. **Setor** = uang masuk dari bank: pilih aset tujuannya, isi nominal dan
+   harga beli, jumlah aset itu bertambah otomatis. **Tarik** = uang keluar
+   ke bank: pilih aset sumbernya, jumlahnya berkurang otomatis. Nilai
+   portofolio sebelum transaksi terisi otomatis dari total aset.
+4. **Tukar** = pindah antar-aset di dalam portofolio (misalnya Kas → BTC).
+   Ini bukan setor/tarik dan tidak memengaruhi XIRR/TWR.
+5. Perbarui harga aset di halaman **Aset** setiap kali nilainya berubah;
+   total portofolio, XIRR, dan TWR ikut terhitung ulang. Bila halaman Aset
+   masih kosong, nilai portofolio tetap bisa diisi manual di **Statistik**.
 
 **XIRR** adalah keuntungan uangmu per tahun, memperhitungkan kapan dan
 berapa besar kamu setor/tarik. **TWR** adalah kinerja portofoliomu per
